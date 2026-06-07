@@ -6,11 +6,15 @@ const isDev = process.env.NODE_ENV === "development";
 // Dev needs 'unsafe-eval' + ws: for Turbopack/React Fast Refresh.
 const csp = [
   `default-src 'self'`,
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  // 'wasm-unsafe-eval' lets @react-pdf's yoga-layout (WASM) run without allowing JS eval.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
   `style-src 'self' 'unsafe-inline'`,
   `img-src 'self' data: blob:`,
+  // @react-pdf spawns a render worker from a blob: URL.
+  `worker-src 'self' blob:`,
   `font-src 'self' data:`,
-  `connect-src 'self' ${SUPABASE} ${SUPABASE.replace("https://", "wss://")}${isDev ? " ws:" : ""}`,
+  // data: lets @react-pdf's worker fetch the inlined yoga WASM (data: URL).
+  `connect-src 'self' data: ${SUPABASE} ${SUPABASE.replace("https://", "wss://")}${isDev ? " ws:" : ""}`,
   `frame-ancestors 'none'`,
   `object-src 'none'`,
   `base-uri 'self'`,
