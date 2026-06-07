@@ -24,6 +24,8 @@ export function DocumentEditor({
   org,
   customer,
   initial,
+  locked = false,
+  signature = null,
 }: {
   docId: string;
   type: string;
@@ -38,6 +40,8 @@ export function DocumentEditor({
     due_date: string | null;
     status: DocStatus;
   };
+  locked?: boolean;
+  signature?: { name: string; signed_at: string | null; image: string } | null;
 }) {
   const [rows, setRows] = useState<Row[]>(
     initial.items.length
@@ -104,6 +108,7 @@ export function DocumentEditor({
           unit_price: Math.round(r.unitPrice * 100),
           amount: Math.round(r.qty * r.unitPrice * 100),
         })),
+      signature,
     };
     const blob = await pdf(<DocumentPDF data={data} />).toBlob();
     const url = URL.createObjectURL(blob);
@@ -116,6 +121,7 @@ export function DocumentEditor({
 
   return (
     <div className="space-y-6">
+      <fieldset disabled={locked} className="m-0 space-y-6 border-0 p-0 disabled:opacity-60">
       {/* Line items */}
       <div className="rounded-[--radius] border border-border bg-surface p-5">
         <p className="label-industrial mb-3">Line items</p>
@@ -211,14 +217,17 @@ export function DocumentEditor({
           <Textarea id="notes" rows={3} value={notes} onChange={(e) => { setNotes(e.target.value); setSaved(false); }} />
         </div>
       </div>
+      </fieldset>
 
       {/* Actions */}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" onClick={save} disabled={pending}>
-          <Save size={16} /> {pending ? "Saving…" : saved ? "Saved" : "Save"}
-        </Button>
+        {!locked && (
+          <Button type="button" onClick={save} disabled={pending}>
+            <Save size={16} /> {pending ? "Saving…" : saved ? "Saved" : "Save"}
+          </Button>
+        )}
         <Button type="button" variant="dark" onClick={download}>
-          <Download size={16} /> Download PDF
+          <Download size={16} /> Download {locked ? "signed PDF" : "PDF"}
         </Button>
       </div>
     </div>

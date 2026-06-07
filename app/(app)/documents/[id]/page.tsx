@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
 import { recordPayment, deleteDocument } from "../actions";
 import { DocumentEditor } from "@/components/document-editor";
+import { SignControls } from "@/components/sign-controls";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +38,14 @@ export default async function DocumentDetailPage({
     .eq("document_id", id)
     .order("created_at", { ascending: false });
 
+  const { data: signature } = await supabase
+    .from("signatures")
+    .select("signer_name, signed_at, method, signature_image")
+    .eq("document_id", id)
+    .order("signed_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
   const job = doc.jobs as unknown as {
     id: string;
     title: string;
@@ -60,11 +69,30 @@ export default async function DocumentDetailPage({
         action={<Badge tone={doc.status as DocStatus}>{doc.status}</Badge>}
       />
 
+      <div className="mb-6">
+        <SignControls
+          docId={id}
+          signedAt={doc.signed_at}
+          signerName={signature?.signer_name ?? null}
+          signerMethod={signature?.method ?? null}
+        />
+      </div>
+
       <DocumentEditor
         docId={id}
         type={doc.type}
         number={doc.number}
         issuedDate={doc.issued_date}
+        locked={!!doc.signed_at}
+        signature={
+          signature
+            ? {
+                name: signature.signer_name,
+                signed_at: signature.signed_at,
+                image: signature.signature_image,
+              }
+            : null
+        }
         org={{
           name: profile.orgs.name,
           address: profile.orgs.address,

@@ -5,9 +5,10 @@ import {
   Page,
   Text,
   View,
+  Image,
   StyleSheet,
 } from "@react-pdf/renderer";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/lib/utils";
 import { titleCase } from "@/lib/constants";
 
 export type PdfData = {
@@ -22,6 +23,7 @@ export type PdfData = {
   org: { name: string; address: string | null; phone: string | null; email: string | null };
   customer: { name: string; address: string | null; phone: string | null; email: string | null };
   items: { description: string; qty: number; unit_price: number; amount: number }[];
+  signature?: { name: string; signed_at: string | null; image: string } | null;
 };
 
 const s = StyleSheet.create({
@@ -43,6 +45,8 @@ const s = StyleSheet.create({
   totals: { marginTop: 12, marginLeft: "auto", width: 200 },
   totalRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 2 },
   grand: { flexDirection: "row", justifyContent: "space-between", paddingTop: 6, marginTop: 4, borderTopWidth: 1, borderColor: "#27272a", fontFamily: "Helvetica-Bold", fontSize: 12 },
+  sig: { marginTop: 32, paddingTop: 12, borderTopWidth: 1, borderColor: "#e7e5e4" },
+  sigImg: { width: 180, height: 60, objectFit: "contain" },
 });
 
 export function DocumentPDF({ data }: { data: PdfData }) {
@@ -109,6 +113,15 @@ export function DocumentPDF({ data }: { data: PdfData }) {
           <View style={s.section}>
             <Text style={s.label}>Notes</Text>
             <Text>{data.notes}</Text>
+          </View>
+        ) : null}
+
+        {data.signature ? (
+          <View style={s.sig}>
+            <Text style={s.label}>Signed by</Text>
+            <Image style={s.sigImg} src={data.signature.image} />
+            <Text style={{ fontFamily: "Helvetica-Bold" }}>{data.signature.name}</Text>
+            <Text style={s.muted}>{formatDate(data.signature.signed_at)}</Text>
           </View>
         ) : null}
       </Page>

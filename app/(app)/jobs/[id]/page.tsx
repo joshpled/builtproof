@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Pencil, FileText, Plus } from "lucide-react";
+import { ArrowLeft, Pencil, FileText, Plus, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ export default async function JobDetailPage({
 
   const { data: documents } = await supabase
     .from("documents")
-    .select("id, type, number, status, total, created_at")
+    .select("id, type, number, status, total, created_at, signed_at")
     .eq("job_id", id)
     .order("created_at", { ascending: false });
 
@@ -120,6 +120,9 @@ export default async function JobDetailPage({
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
+                    {d.signed_at && (
+                      <ShieldCheck size={16} className="text-success" aria-label="Signed" />
+                    )}
                     <span className="font-semibold">{formatCurrency(d.total)}</span>
                     <Badge tone={d.status}>{d.status}</Badge>
                   </div>

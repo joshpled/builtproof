@@ -41,6 +41,16 @@ export async function saveDocument(
   if (!profile) redirect("/login");
   const supabase = await createClient();
 
+  // Signed documents are locked — content can't change once there's a signature.
+  const { data: locked } = await supabase
+    .from("documents")
+    .select("signed_at")
+    .eq("id", id)
+    .single();
+  if (locked?.signed_at) {
+    return { error: "This document is signed and can no longer be edited." };
+  }
+
   const items = payload.items.filter((i) => i.description.trim() || i.unit_price > 0);
   const subtotal = items.reduce((s, i) => s + Math.round(i.qty * i.unit_price), 0);
   const total = subtotal + payload.tax;
@@ -130,4 +140,74 @@ export async function deleteDocument(id: string, jobId: string) {
   if (error) throw new Error(error.message);
   revalidatePath(`/jobs/${jobId}`);
   redirect(`/jobs/${jobId}`);
+}
+
+// In-person signing — handyman's device, customer signs on screen.
+export async function signInPerson(
+  id: string,
+  signerName: string,
+  imageDataUrl: string
+) {
+  const profile = await getProfile();
+  if (!profile) redirect("/login");
+  if (!signerName.trim() || !imageDataUrl) {
+    return { error: "Name and signature are required." };
+  }
+  const supabase = await createClient();
+
+  const { data: doc } = await supabase
+    .from("documents")
+    .select("id, status, signed_at")
+    .eq("id", id)
+    .single();
+  if (!doc) return { error: "Document not found." };
+  if (doc.signed_at) return { error: "Already signed." };
+
+  const { error } = await supabase.from("signatures").insert({
+    org_id: profile.org_id,
+    document_id: id,
+    signer_name: signerName.trim(),
+    signature_image: imageDataUrl,
+    method: "in_person",
+  });
+  if (error) return { error: error.message };
+
+  const nextStatus =
+    doc.status === "draft" || doc.status === "sent" ? "accepted" : doc.status;
+  await supabase
+    .from("documents")
+    .update({ signed_at: new Date().toISOString(), status: nextStatus })
+    .eq("id", id);
+
+  revalidatePath(`/documents/${id}`);
+  return { ok: true };
+}
+
+// Mint (or reuse) a tokenized remote-signing link.
+export async function createSignToken(id: string) {
+  const profile = await getProfile();
+  if (!profile) redirect("/login");
+  const supabase = await createClient();
+
+  const { data: doc } = await supabase
+    .from("documents")
+    .select("sign_token, status, signed_at")
+    .eq("id", id)
+    .single();
+  if (!doc) return { error: "Document not found." };
+
+  let token = doc.sign_token as string | null;
+  if (!token) {
+    token = crypto.randomUUID();
+    const nextStatus = doc.status === "draft" ? "sent" : doc.status;
+    const { error } = await supabase
+      .from("documents")
+      .update({ sign_token: token, status: nextStatus })
+      .eq("id", id);
+    if (error) return { error: error.message };
+    revalidatePath(`/documents/${id}`);
+  }
+
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  return { ok: true, url: `${base}/sign/${token}` };
 }
