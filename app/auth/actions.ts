@@ -25,10 +25,14 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const full_name = String(formData.get("full_name") ?? "");
   const supabase = await createClient();
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { company_name, full_name } },
+    options: {
+      data: { company_name, full_name },
+      emailRedirectTo: `${siteUrl}/auth/callback`,
+    },
   });
   if (error) return { error: error.message };
 
