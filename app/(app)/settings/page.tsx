@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
-import { CreditCard } from "lucide-react";
+import { CreditCard, ShieldCheck } from "lucide-react";
 import { getProfile } from "@/lib/data";
 import { updateOrg } from "./actions";
 import { PageHeader } from "@/components/page-header";
+import { MfaSettings } from "@/components/mfa-settings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,6 +40,14 @@ export default async function SettingsPage() {
           </div>
           <Button type="submit">Save changes</Button>
         </form>
+      </div>
+
+      {/* Security / 2FA */}
+      <div className="mt-6 rounded-[--radius] border border-border bg-surface p-6">
+        <p className="label-industrial mb-2 flex items-center gap-1">
+          <ShieldCheck size={14} /> Security
+        </p>
+        <MfaSettings />
       </div>
 
       {/* Stripe — v2 stub */}

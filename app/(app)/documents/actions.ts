@@ -51,9 +51,14 @@ export async function saveDocument(
     return { error: "This document is signed and can no longer be edited." };
   }
 
-  const items = payload.items.filter((i) => i.description.trim() || i.unit_price > 0);
+  // Sanitize: clamp to non-negative finite numbers (defense beyond the UI).
+  const num = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0);
+  const items = payload.items
+    .map((i) => ({ description: i.description, qty: num(i.qty), unit_price: num(i.unit_price) }))
+    .filter((i) => i.description.trim() || i.unit_price > 0);
+  const tax = num(payload.tax);
   const subtotal = items.reduce((s, i) => s + Math.round(i.qty * i.unit_price), 0);
-  const total = subtotal + payload.tax;
+  const total = subtotal + tax;
 
   // Payments are authoritative: if recorded payments cover the total, the doc is
   // paid and a manual Save must not silently downgrade it. ('void' still wins.)
@@ -69,7 +74,7 @@ export async function saveDocument(
     .from("documents")
     .update({
       subtotal,
-      tax: payload.tax,
+      tax,
       total,
       notes: payload.notes,
       due_date: payload.due_date,
@@ -104,8 +109,21 @@ export async function recordPayment(formData: FormData) {
   const supabase = await createClient();
 
   const document_id = String(formData.get("document_id"));
-  const amount = Math.round(Number(formData.get("amount")) * 100);
-  const method = String(formData.get("method")) as "cash" | "card";
+  const rawAmount = Number(formData.get("amount"));
+  const method = String(formData.get("method"));
+
+  // Defense-in-depth: silently ignore invalid input (the form also validates).
+  if (!Number.isFinite(rawAmount) || rawAmount <= 0) return;
+  if (method !== "cash" && method !== "card") return;
+  const amount = Math.round(rawAmount * 100);
+
+  // Ownership: the document must belong to the caller's org (RLS-scoped read).
+  const { data: ownedDoc } = await supabase
+    .from("documents")
+    .select("id, total")
+    .eq("id", document_id)
+    .single();
+  if (!ownedDoc) return;
 
   const { error } = await supabase.from("payments").insert({
     org_id: profile.org_id,
@@ -117,11 +135,7 @@ export async function recordPayment(formData: FormData) {
   if (error) throw new Error(error.message);
 
   // Mark document paid if covered
-  const { data: doc } = await supabase
-    .from("documents")
-    .select("total")
-    .eq("id", document_id)
-    .single();
+  const doc = ownedDoc;
   const { data: pays } = await supabase
     .from("payments")
     .select("amount")
@@ -136,6 +150,15 @@ export async function recordPayment(formData: FormData) {
 
 export async function deleteDocument(id: string, jobId: string) {
   const supabase = await createClient();
+
+  // Signed documents are legal records — never deletable (UI also hides the button).
+  const { data: doc } = await supabase
+    .from("documents")
+    .select("signed_at")
+    .eq("id", id)
+    .single();
+  if (doc?.signed_at) return;
+
   const { error } = await supabase.from("documents").delete().eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath(`/jobs/${jobId}`);
@@ -152,6 +175,9 @@ export async function signInPerson(
   if (!profile) redirect("/login");
   if (!signerName.trim() || !imageDataUrl) {
     return { error: "Name and signature are required." };
+  }
+  if (!imageDataUrl.startsWith("data:image/png") || imageDataUrl.length > 300000) {
+    return { error: "Invalid signature image." };
   }
   const supabase = await createClient();
 
@@ -200,9 +226,10 @@ export async function createSignToken(id: string) {
   if (!token) {
     token = crypto.randomUUID();
     const nextStatus = doc.status === "draft" ? "sent" : doc.status;
+    const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
     const { error } = await supabase
       .from("documents")
-      .update({ sign_token: token, status: nextStatus })
+      .update({ sign_token: token, status: nextStatus, sign_token_expires_at: expires })
       .eq("id", id);
     if (error) return { error: error.message };
     revalidatePath(`/documents/${id}`);

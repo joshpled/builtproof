@@ -39,7 +39,8 @@ export default function SignupPage() {
           </div>
           <div>
             <Label htmlFor="password">Password</Label>
-            <Input id="password" name="password" type="password" required minLength={6} autoComplete="new-password" />
+            <Input id="password" name="password" type="password" required minLength={10} autoComplete="new-password" />
+            <p className="mt-1 text-xs text-muted">At least 10 characters.</p>
           </div>
           {state?.error && <p className="text-sm text-danger">{state.error}</p>}
           {state?.ok && <p className="text-sm text-success">{state.ok}</p>}

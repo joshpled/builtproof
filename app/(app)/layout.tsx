@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Wrench, LogOut } from "lucide-react";
 import { getProfile } from "@/lib/data";
+import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { AppNav } from "@/components/app-nav";
 
@@ -11,6 +12,11 @@ export default async function AppLayout({
 }) {
   const profile = await getProfile();
   if (!profile) redirect("/login");
+
+  // If the user has enrolled 2FA but the session is only aal1, force the challenge.
+  const supabase = await createClient();
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.nextLevel === "aal2" && aal.currentLevel === "aal1") redirect("/mfa");
 
   return (
     <div className="flex min-h-full">
