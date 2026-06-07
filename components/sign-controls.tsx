@@ -1,0 +1,135 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { PenLine, Send, Copy, Check, X, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { SignaturePad } from "@/components/signature-pad";
+import { formatDate } from "@/lib/utils";
+import { signInPerson, createSignToken } from "@/app/(app)/documents/actions";
+
+export function SignControls({
+  docId,
+  signedAt,
+  signerName,
+  signerMethod,
+}: {
+  docId: string;
+  signedAt: string | null;
+  signerName: string | null;
+  signerMethod: string | null;
+}) {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [image, setImage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [link, setLink] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  if (signedAt) {
+    return (
+      <div className="rounded-[--radius] border border-success/30 bg-success/5 p-4">
+        <p className="flex items-center gap-2 font-semibold text-success">
+          <ShieldCheck size={18} /> Signed
+        </p>
+        <p className="mt-1 text-sm text-ink">
+          {signerName ?? "Customer"} · {formatDate(signedAt)}
+          {signerMethod && (
+            <span className="text-muted"> ({signerMethod.replace("_", " ")})</span>
+          )}
+        </p>
+        <p className="mt-1 text-xs text-muted">
+          Document is locked. Download the PDF for the signed copy.
+        </p>
+      </div>
+    );
+  }
+
+  function submitInPerson() {
+    setError(null);
+    startTransition(async () => {
+      const res = await signInPerson(docId, name, image ?? "");
+      if (res?.error) setError(res.error);
+      else setModalOpen(false);
+    });
+  }
+
+  function makeLink() {
+    setError(null);
+    startTransition(async () => {
+      const res = await createSignToken(docId);
+      if (res?.error) setError(res.error);
+      else if (res?.url) setLink(res.url);
+    });
+  }
+
+  async function copy() {
+    if (!link) return;
+    await navigator.clipboard.writeText(link);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  }
+
+  return (
+    <div className="rounded-[--radius] border border-border bg-surface p-4">
+      <p className="label-industrial mb-3">Signature</p>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => setModalOpen(true)}>
+          <PenLine size={16} /> Sign in person
+        </Button>
+        <Button size="sm" variant="dark" onClick={makeLink} disabled={pending}>
+          <Send size={16} /> Send for signature
+        </Button>
+      </div>
+
+      {link && (
+        <div className="mt-3">
+          <Label>Shareable signing link</Label>
+          <div className="flex gap-2">
+            <Input readOnly value={link} className="text-xs" onFocus={(e) => e.target.select()} />
+            <Button size="icon" variant="outline" onClick={copy}>
+              {copied ? <Check size={16} className="text-success" /> : <Copy size={16} />}
+            </Button>
+          </div>
+          <p className="mt-1 text-xs text-muted">
+            Send this to your customer. They sign without logging in.
+          </p>
+        </div>
+      )}
+      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+
+      {/* In-person modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/60 p-4">
+          <div className="w-full max-w-md rounded-[--radius] border border-border bg-surface p-5 shadow-lg">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-lg font-bold">Customer signature</h3>
+              <button onClick={() => setModalOpen(false)} className="text-muted hover:text-ink">
+                <X size={20} />
+              </button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="signer">Customer name</Label>
+                <Input id="signer" value={name} onChange={(e) => setName(e.target.value)} placeholder="Jane Doe" />
+              </div>
+              <div>
+                <Label>Signature</Label>
+                <SignaturePad onChange={setImage} />
+              </div>
+              {error && <p className="text-sm text-danger">{error}</p>}
+              <div className="flex justify-end gap-2">
+                <Button variant="ghost" onClick={() => setModalOpen(false)}>Cancel</Button>
+                <Button onClick={submitInPerson} disabled={pending || !name.trim() || !image}>
+                  {pending ? "Saving…" : "Apply signature"}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
