@@ -13,7 +13,8 @@ const csp = [
   // @react-pdf spawns a render worker from a blob: URL.
   `worker-src 'self' blob:`,
   `font-src 'self' data:`,
-  `connect-src 'self' ${SUPABASE} ${SUPABASE.replace("https://", "wss://")}${isDev ? " ws:" : ""}`,
+  // data: lets @react-pdf's worker fetch the inlined yoga WASM (data: URL).
+  `connect-src 'self' data: ${SUPABASE} ${SUPABASE.replace("https://", "wss://")}${isDev ? " ws:" : ""}`,
   `frame-ancestors 'none'`,
   `object-src 'none'`,
   `base-uri 'self'`,
