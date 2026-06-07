@@ -1,0 +1,66 @@
+import { redirect } from "next/navigation";
+import { Wrench, LogOut } from "lucide-react";
+import { getProfile } from "@/lib/data";
+import { signOut } from "@/app/auth/actions";
+import { AppNav } from "@/components/app-nav";
+
+export default async function AppLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const profile = await getProfile();
+  if (!profile) redirect("/login");
+
+  return (
+    <div className="flex min-h-full">
+      {/* Sidebar (desktop) */}
+      <aside className="hidden w-60 shrink-0 flex-col bg-charcoal p-4 md:flex">
+        <div className="mb-6 flex items-center gap-2 px-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[--radius] bg-surface/10 text-accent">
+            <Wrench size={18} />
+          </span>
+          <span className="text-lg font-extrabold tracking-tight text-charcoal-fg">
+            Builtproof
+          </span>
+        </div>
+        <nav className="flex flex-1 flex-col gap-1">
+          <AppNav />
+        </nav>
+        <div className="mt-4 border-t border-steel/40 pt-4">
+          <p className="px-2 text-xs font-semibold text-charcoal-fg">
+            {profile.orgs.name}
+          </p>
+          <p className="px-2 text-xs text-charcoal-fg/50">{profile.full_name}</p>
+          <form action={signOut}>
+            <button className="mt-2 flex w-full items-center gap-2 rounded-[--radius] px-2 py-1.5 text-sm text-charcoal-fg/70 hover:bg-steel hover:text-charcoal-fg">
+              <LogOut size={16} /> Sign out
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      {/* Mobile top bar */}
+      <div className="flex w-full flex-col">
+        <header className="flex items-center justify-between border-b border-border bg-charcoal px-4 py-3 md:hidden">
+          <span className="flex items-center gap-2 text-charcoal-fg">
+            <Wrench size={18} className="text-accent" />
+            <span className="font-extrabold">Builtproof</span>
+          </span>
+          <form action={signOut}>
+            <button className="text-charcoal-fg/70">
+              <LogOut size={18} />
+            </button>
+          </form>
+        </header>
+
+        {/* Mobile bottom nav */}
+        <nav className="order-last flex items-center justify-around border-t border-border bg-charcoal px-2 py-2 md:hidden">
+          <AppNav />
+        </nav>
+
+        <main className="flex-1 overflow-y-auto p-4 md:p-8">{children}</main>
+      </div>
+    </div>
+  );
+}

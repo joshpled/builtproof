@@ -1,0 +1,24 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { getProfile } from "@/lib/data";
+
+export async function updateOrg(formData: FormData) {
+  const profile = await getProfile();
+  if (!profile) throw new Error("Not signed in");
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("orgs")
+    .update({
+      name: String(formData.get("name") ?? "").trim(),
+      address: String(formData.get("address") ?? "").trim() || null,
+      phone: String(formData.get("phone") ?? "").trim() || null,
+      email: String(formData.get("email") ?? "").trim() || null,
+    })
+    .eq("id", profile.org_id);
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/settings", "layout");
+}
