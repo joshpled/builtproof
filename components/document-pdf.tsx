@@ -119,6 +119,8 @@ export function DocumentPDF({ data }: { data: PdfData }) {
         {data.signature ? (
           <View style={s.sig}>
             <Text style={s.label}>Signed by</Text>
+            {/* @react-pdf Image is a PDF primitive, not an HTML img — no alt prop. */}
+            {/* eslint-disable-next-line jsx-a11y/alt-text */}
             <Image style={s.sigImg} src={data.signature.image} />
             <Text style={{ fontFamily: "Helvetica-Bold" }}>{data.signature.name}</Text>
             <Text style={s.muted}>{formatDate(data.signature.signed_at)}</Text>

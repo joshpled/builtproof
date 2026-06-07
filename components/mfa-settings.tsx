@@ -25,8 +25,12 @@ export function MfaSettings() {
   }, [supabase]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    // Fetch inside the async callback (not synchronously in the effect body).
+    supabase.auth.mfa.listFactors().then(({ data }) => {
+      setFactors((data?.totp ?? []) as Factor[]);
+      setLoading(false);
+    });
+  }, [supabase]);
 
   const verified = factors.filter((f) => f.status === "verified");
 
