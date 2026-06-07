@@ -43,7 +43,7 @@ export function FilesSection({
     setBusy(true);
     setError(null);
 
-    const path = `${orgId}/${jobId}/${Date.now()}-${file.name}`;
+    const path = `${orgId}/${jobId}/${crypto.randomUUID()}-${file.name}`;
     const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, file);
     if (upErr) {
       setError(upErr.message);
