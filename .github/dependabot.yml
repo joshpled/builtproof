@@ -9,6 +9,11 @@ updates:
       all-dependencies:
         patterns:
           - "*"
+    ignore:
+      # eslint 10 breaks eslint-config-next (uses removed context.getFilename()).
+      # Re-enable once eslint-config-next supports eslint 10.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
