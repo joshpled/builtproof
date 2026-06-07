@@ -45,6 +45,16 @@ export async function saveDocument(
   const subtotal = items.reduce((s, i) => s + Math.round(i.qty * i.unit_price), 0);
   const total = subtotal + payload.tax;
 
+  // Payments are authoritative: if recorded payments cover the total, the doc is
+  // paid and a manual Save must not silently downgrade it. ('void' still wins.)
+  const { data: pays } = await supabase
+    .from("payments")
+    .select("amount")
+    .eq("document_id", id);
+  const paid = (pays ?? []).reduce((s, p) => s + p.amount, 0);
+  const status =
+    payload.status !== "void" && total > 0 && paid >= total ? "paid" : payload.status;
+
   const { error: docErr } = await supabase
     .from("documents")
     .update({
@@ -53,7 +63,7 @@ export async function saveDocument(
       total,
       notes: payload.notes,
       due_date: payload.due_date,
-      status: payload.status,
+      status,
     })
     .eq("id", id);
   if (docErr) throw new Error(docErr.message);
