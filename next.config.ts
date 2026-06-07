@@ -10,6 +10,8 @@ const csp = [
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
   `style-src 'self' 'unsafe-inline'`,
   `img-src 'self' data: blob:`,
+  // @react-pdf spawns a render worker from a blob: URL.
+  `worker-src 'self' blob:`,
   `font-src 'self' data:`,
   `connect-src 'self' ${SUPABASE} ${SUPABASE.replace("https://", "wss://")}${isDev ? " ws:" : ""}`,
   `frame-ancestors 'none'`,
