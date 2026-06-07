@@ -159,12 +159,14 @@ export default async function DocumentDetailPage({
         </p>
       </div>
 
-      {/* Danger */}
-      <form action={removeDoc} className="mt-6">
-        <Button type="submit" variant="ghost" size="sm" className="text-danger">
-          <Trash2 size={16} /> Delete document
-        </Button>
-      </form>
+      {/* Danger — signed documents are permanent legal records */}
+      {!doc.signed_at && (
+        <form action={removeDoc} className="mt-6">
+          <Button type="submit" variant="ghost" size="sm" className="text-danger">
+            <Trash2 size={16} /> Delete document
+          </Button>
+        </form>
+      )}
     </div>
   );
 }
