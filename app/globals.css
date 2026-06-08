@@ -32,6 +32,8 @@
   --text-xl: 1.5rem; /* 24px */
   --text-2xl: 1.875rem; /* 30px */
   --text-3xl: 2.25rem; /* 36px */
+  --text-4xl: 2.75rem; /* 44px — above 3xl so heading hierarchy holds */
+  --text-5xl: 3.5rem; /* 56px */
 }
 
 * {
@@ -58,10 +60,15 @@ body {
     --text-xl: 1rem; /* 16px */
     --text-2xl: 1.25rem; /* 20px */
     --text-3xl: 1.5rem; /* 24px */
+    --text-4xl: 1.75rem; /* 28px */
+    --text-5xl: 2.25rem; /* 36px */
   }
   body {
     font-size: 0.75rem; /* 12px on mobile */
     line-height: 1.5;
+  }
+  .label-industrial {
+    font-size: 0.6875rem; /* 11px — keep field labels proportional to 12px body */
   }
 }
 
