@@ -8,6 +8,9 @@ export type Org = {
   phone: string | null;
   email: string | null;
   stripe_account_id: string | null;
+  materials_zip: string | null;
+  hd_store_id: string | null;
+  lowes_store_id: string | null;
 };
 
 export type Profile = {

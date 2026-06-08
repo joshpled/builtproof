@@ -16,6 +16,9 @@ export async function updateOrg(formData: FormData) {
       address: String(formData.get("address") ?? "").trim() || null,
       phone: String(formData.get("phone") ?? "").trim() || null,
       email: String(formData.get("email") ?? "").trim() || null,
+      materials_zip: String(formData.get("materials_zip") ?? "").trim() || null,
+      hd_store_id: String(formData.get("hd_store_id") ?? "").trim() || null,
+      lowes_store_id: String(formData.get("lowes_store_id") ?? "").trim() || null,
     })
     .eq("id", profile.org_id);
   if (error) throw new Error(error.message);

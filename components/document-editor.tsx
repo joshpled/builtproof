@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Plus, Trash2, Download, Save } from "lucide-react";
+import Link from "next/link";
+import { Plus, Trash2, Download, Save, ListChecks } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,6 +27,7 @@ export function DocumentEditor({
   initial,
   locked = false,
   signature = null,
+  materialsLine = null,
 }: {
   docId: string;
   type: string;
@@ -42,6 +44,8 @@ export function DocumentEditor({
   };
   locked?: boolean;
   signature?: { name: string; signed_at: string | null; image: string } | null;
+  // Read-only "Materials" line rolled up from a materials list (amount in cents).
+  materialsLine?: { description: string; amount: number; listId: string } | null;
 }) {
   const [rows, setRows] = useState<Row[]>(
     initial.items.length
@@ -55,7 +59,9 @@ export function DocumentEditor({
   const [pending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
 
-  const subtotal = rows.reduce((sum, r) => sum + Math.round(r.qty * r.unitPrice * 100), 0);
+  const rowsSubtotal = rows.reduce((sum, r) => sum + Math.round(r.qty * r.unitPrice * 100), 0);
+  const materialsAmount = materialsLine?.amount ?? 0;
+  const subtotal = rowsSubtotal + materialsAmount;
   const taxCents = Math.round(tax * 100);
   const total = subtotal + taxCents;
 
@@ -100,14 +106,26 @@ export function DocumentEditor({
       total,
       org,
       customer,
-      items: rows
-        .filter((r) => r.description.trim() || r.unitPrice > 0)
-        .map((r) => ({
-          description: r.description,
-          qty: r.qty,
-          unit_price: Math.round(r.unitPrice * 100),
-          amount: Math.round(r.qty * r.unitPrice * 100),
-        })),
+      items: [
+        ...rows
+          .filter((r) => r.description.trim() || r.unitPrice > 0)
+          .map((r) => ({
+            description: r.description,
+            qty: r.qty,
+            unit_price: Math.round(r.unitPrice * 100),
+            amount: Math.round(r.qty * r.unitPrice * 100),
+          })),
+        ...(materialsLine
+          ? [
+              {
+                description: materialsLine.description,
+                qty: 1,
+                unit_price: materialsAmount,
+                amount: materialsAmount,
+              },
+            ]
+          : []),
+      ],
       signature,
     };
     const blob = await pdf(<DocumentPDF data={data} />).toBlob();
@@ -169,6 +187,27 @@ export function DocumentEditor({
               </button>
             </div>
           ))}
+          {materialsLine && (
+            <div className="grid grid-cols-12 items-center gap-2 rounded-[--radius] bg-bg/60 px-2 py-1.5">
+              <div className="col-span-12 sm:col-span-6">
+                <span className="text-sm font-medium">{materialsLine.description}</span>
+                <Link
+                  href={`/materials/${materialsLine.listId}`}
+                  className="ml-2 inline-flex items-center gap-0.5 text-xs text-accent hover:underline"
+                >
+                  <ListChecks size={12} /> from list
+                </Link>
+              </div>
+              <div className="col-span-4 text-right text-sm sm:col-span-2">1</div>
+              <div className="col-span-4 text-right text-sm sm:col-span-2">
+                {formatCurrency(materialsAmount)}
+              </div>
+              <div className="col-span-3 text-right text-sm font-medium sm:col-span-2">
+                {formatCurrency(materialsAmount)}
+              </div>
+              <div className="col-span-1" />
+            </div>
+          )}
         </div>
         <Button type="button" variant="ghost" size="sm" className="mt-3" onClick={addRow}>
           <Plus size={16} /> Add line

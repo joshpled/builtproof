@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft, Trash2, ListChecks } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
 import { recordPayment, deleteDocument } from "../actions";
@@ -46,13 +46,29 @@ export default async function DocumentDetailPage({
     .limit(1)
     .maybeSingle();
 
+  // A materials list folded into this document shows as one "Materials" line.
+  const { data: materialList } = await supabase
+    .from("material_lists")
+    .select("id, name")
+    .eq("document_id", id)
+    .maybeSingle();
+
   const job = doc.jobs as unknown as {
     id: string;
     title: string;
     customers: { name: string; address: string | null; phone: string | null; email: string | null };
   };
-  const items = (doc.line_items as unknown as { description: string; qty: number; unit_price: number; position: number }[])
-    .sort((a, b) => a.position - b.position);
+  const allItems = (doc.line_items as unknown as {
+    description: string;
+    qty: number;
+    unit_price: number;
+    amount: number;
+    position: number;
+    material_list_id: string | null;
+  }[]).sort((a, b) => a.position - b.position);
+  // Manual lines are editable; the materials roll-up renders as a locked row.
+  const items = allItems.filter((i) => !i.material_list_id);
+  const materialsRow = allItems.find((i) => i.material_list_id) ?? null;
 
   const paid = (payments ?? []).reduce((s, p) => s + p.amount, 0);
   const balance = doc.total - paid;
@@ -107,7 +123,35 @@ export default async function DocumentDetailPage({
           due_date: doc.due_date,
           status: doc.status as DocStatus,
         }}
+        materialsLine={
+          materialsRow
+            ? {
+                description: materialsRow.description,
+                amount: materialsRow.amount,
+                listId: materialsRow.material_list_id!,
+              }
+            : null
+        }
       />
+
+      {materialList && (
+        <div className="mt-6 rounded-[--radius] border border-border bg-surface p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="label-industrial">Materials list</p>
+              <p className="mt-1 text-sm text-muted">
+                Billed as one &ldquo;{materialList.name}&rdquo; line — the itemized list and
+                per-store costs stay internal.
+              </p>
+            </div>
+            <Link href={`/materials/${materialList.id}`}>
+              <Button variant="outline" size="sm">
+                <ListChecks size={16} /> Open list
+              </Button>
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Payments — only meaningful for invoices/receipts, but allowed for all */}
       <div className="mt-6 rounded-[--radius] border border-border bg-surface p-5">
