@@ -23,6 +23,17 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --radius: 0.5rem;
+
+  /* Accessibility: upshifted type scale (~one step larger for older users) */
+  --text-xs: 0.875rem; /* 14px */
+  --text-sm: 1rem; /* 16px */
+  --text-base: 1.125rem; /* 18px — base */
+  --text-lg: 1.25rem; /* 20px */
+  --text-xl: 1.5rem; /* 24px */
+  --text-2xl: 1.875rem; /* 30px */
+  --text-3xl: 2.25rem; /* 36px */
+  --text-4xl: 2.75rem; /* 44px — above 3xl so heading hierarchy holds */
+  --text-5xl: 3.5rem; /* 56px */
 }
 
 * {
@@ -33,7 +44,32 @@ body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 1.125rem; /* 18px base for readability */
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Mobile: dial the scale back one notch (18px base felt jarringly big on phones).
+   Tailwind v4 text-* utilities read these vars at use-site, so this re-maps them. */
+@media (max-width: 767px) {
+  :root {
+    --text-xs: 0.625rem; /* 10px */
+    --text-sm: 0.6875rem; /* 11px */
+    --text-base: 0.75rem; /* 12px */
+    --text-lg: 0.875rem; /* 14px */
+    --text-xl: 1rem; /* 16px */
+    --text-2xl: 1.25rem; /* 20px */
+    --text-3xl: 1.5rem; /* 24px */
+    --text-4xl: 1.75rem; /* 28px */
+    --text-5xl: 2.25rem; /* 36px */
+  }
+  body {
+    font-size: 0.75rem; /* 12px on mobile */
+    line-height: 1.5;
+  }
+  .label-industrial {
+    font-size: 0.6875rem; /* 11px — keep field labels proportional to 12px body */
+  }
 }
 
 /* Uppercase work-order labels */
@@ -41,6 +77,6 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 600;
-  font-size: 0.7rem;
+  font-size: 0.8125rem; /* 13px — readable uppercase label */
   color: var(--color-muted);
 }
