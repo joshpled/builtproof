@@ -2,8 +2,10 @@ import { redirect } from "next/navigation";
 import { Wrench, LogOut } from "lucide-react";
 import { getProfile } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
+import { isUnlocked, isFullAuthValid } from "@/lib/pin-lock";
 import { signOut } from "@/app/auth/actions";
 import { AppNav } from "@/components/app-nav";
+import { UnlockKeepalive } from "@/components/unlock-keepalive";
 
 export default async function AppLayout({
   children,
@@ -13,15 +15,25 @@ export default async function AppLayout({
   const profile = await getProfile();
   if (!profile) redirect("/login");
 
+  // 7-day full-relogin backstop (Supabase session time-box is Pro-only, so enforce here).
+  if (!(await isFullAuthValid(profile.id))) redirect("/auth/reauth");
+
   // If the user has enrolled 2FA but the session is only aal1, force the challenge.
   const supabase = await createClient();
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (aal?.nextLevel === "aal2" && aal.currentLevel === "aal1") redirect("/mfa");
 
+  // Quick-unlock gate: if the user set a PIN and isn't currently unlocked, lock the
+  // screen (the session stays valid — see /lock). Mirrors the 2FA gate above.
+  const { data: hasPin } = await supabase.rpc("has_user_pin");
+  if (hasPin && !(await isUnlocked(profile.id))) redirect("/lock");
+
   return (
     // h-svh (stable small-viewport height) so the mobile browser toolbar
     // showing/hiding doesn't resize the shell and make the bars jump.
     <div className="flex h-svh overflow-hidden">
+      {/* Keeps the 15-min unlock window alive while the user is active. */}
+      {hasPin && <UnlockKeepalive />}
       {/* Sidebar (desktop) — stays put while content scrolls */}
       <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto bg-charcoal p-4 md:flex">
         <div className="mb-6 flex items-center gap-2 px-2">

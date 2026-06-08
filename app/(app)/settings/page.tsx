@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
-import { CreditCard, ShieldCheck } from "lucide-react";
+import { CreditCard, ShieldCheck, Lock } from "lucide-react";
 import { getProfile } from "@/lib/data";
+import { createClient } from "@/lib/supabase/server";
 import { updateOrg } from "./actions";
 import { PageHeader } from "@/components/page-header";
 import { MfaSettings } from "@/components/mfa-settings";
+import { PinSettings } from "@/components/pin-settings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +14,9 @@ export default async function SettingsPage() {
   const profile = await getProfile();
   if (!profile) redirect("/login");
   const org = profile.orgs;
+
+  const supabase = await createClient();
+  const { data: hasPin } = await supabase.rpc("has_user_pin");
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -62,6 +67,14 @@ export default async function SettingsPage() {
 
           <Button type="submit">Save changes</Button>
         </form>
+      </div>
+
+      {/* Quick-unlock PIN */}
+      <div className="mt-6 rounded-[--radius] border border-border bg-surface p-6">
+        <p className="label-industrial mb-2 flex items-center gap-1">
+          <Lock size={14} /> Quick unlock
+        </p>
+        <PinSettings hasPin={Boolean(hasPin)} />
       </div>
 
       {/* Security / 2FA */}

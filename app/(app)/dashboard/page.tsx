@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/page-header";
+import { PinNudge } from "@/components/pin-nudge";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 const OPEN = ["lead", "quoted", "scheduled", "in_progress"];
@@ -40,6 +41,8 @@ export default async function DashboardPage() {
     })
     .reduce((s, p) => s + p.amount, 0);
 
+  const { data: hasPin } = await supabase.rpc("has_user_pin");
+
   const stats = [
     { label: "Open jobs", value: String(openJobs), icon: Briefcase, href: "/jobs" },
     { label: "Outstanding", value: formatCurrency(outstanding), icon: Receipt, href: "/jobs" },
@@ -53,6 +56,8 @@ export default async function DashboardPage() {
         title={`Welcome${profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}`}
         subtitle={profile?.orgs.name}
       />
+
+      {!hasPin && <PinNudge />}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map(({ label, value, icon: Icon, href }) => (
