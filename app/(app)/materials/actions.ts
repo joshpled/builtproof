@@ -21,17 +21,38 @@ export type MaterialItemInput = {
   notes: string | null;
 };
 
-// Create a draft list (optionally tied to a job) and open its editor.
-// Accepts a plain jobId or, when used as a <form action>, a FormData (ignored).
-export async function createMaterialList(jobId?: string | FormData | null) {
+// A materials list exists only to serve one document. Create-or-open the single
+// list bound to this invoice/proposal, then open its builder. No pre-step, no
+// standalone list — one click from the document. `bind(null, documentId)` makes
+// this usable directly as a <form action> (the FormData arg is ignored).
+export async function createMaterialListForDocument(documentId: string) {
   const profile = await getProfile();
   if (!profile) redirect("/login");
   const supabase = await createClient();
 
-  const job_id = typeof jobId === "string" && jobId ? jobId : null;
+  // One list per document — reuse if it already exists.
+  const { data: existing } = await supabase
+    .from("material_lists")
+    .select("id")
+    .eq("document_id", documentId)
+    .maybeSingle();
+  if (existing) redirect(`/materials/${existing.id}`);
+
+  const { data: doc } = await supabase
+    .from("documents")
+    .select("id, job_id, signed_at")
+    .eq("id", documentId)
+    .single();
+  if (!doc || doc.signed_at) redirect(`/documents/${documentId}`);
+
   const { data, error } = await supabase
     .from("material_lists")
-    .insert({ org_id: profile.org_id, job_id, name: "Materials" })
+    .insert({
+      org_id: profile.org_id,
+      document_id: documentId,
+      job_id: doc.job_id,
+      name: "Materials",
+    })
     .select("id")
     .single();
   if (error) throw new Error(error.message);
@@ -180,70 +201,16 @@ export async function deleteMaterialList(id: string) {
       .eq("document_id", list.document_id)
       .eq("material_list_id", id);
     await recomputeDocTotals(supabase, list.document_id);
-    revalidatePath(`/documents/${list.document_id}`);
   }
 
   await supabase.from("material_lists").delete().eq("id", id);
-  revalidatePath("/materials");
-  redirect("/materials");
-}
 
-// Fold a list into a proposal/invoice as ONE "Materials" line. The markup is
-// internal — the customer only ever sees the single marked-up total.
-export async function attachMaterialsToDocument(listId: string, documentId: string) {
-  const profile = await getProfile();
-  if (!profile) redirect("/login");
-  const supabase = await createClient();
-
-  const { data: doc } = await supabase
-    .from("documents")
-    .select("id, signed_at")
-    .eq("id", documentId)
-    .single();
-  if (!doc) return { error: "Document not found." };
-  if (doc.signed_at)
-    return { error: "This document is signed and can no longer be edited." };
-
-  await supabase
-    .from("material_lists")
-    .update({ document_id: documentId })
-    .eq("id", listId);
-  await syncDocumentMaterials(supabase, profile.org_id, listId, documentId);
-
-  revalidatePath(`/documents/${documentId}`);
-  revalidatePath(`/materials/${listId}`);
-  return { ok: true };
-}
-
-export async function detachMaterialsFromDocument(
-  listId: string,
-  documentId: string
-) {
-  const profile = await getProfile();
-  if (!profile) redirect("/login");
-  const supabase = await createClient();
-
-  const { data: doc } = await supabase
-    .from("documents")
-    .select("signed_at")
-    .eq("id", documentId)
-    .single();
-  if (doc?.signed_at) return { error: "This document is signed." };
-
-  await supabase
-    .from("line_items")
-    .delete()
-    .eq("document_id", documentId)
-    .eq("material_list_id", listId);
-  await supabase
-    .from("material_lists")
-    .update({ document_id: null })
-    .eq("id", listId);
-  await recomputeDocTotals(supabase, documentId);
-
-  revalidatePath(`/documents/${documentId}`);
-  revalidatePath(`/materials/${listId}`);
-  return { ok: true };
+  // Back to the owning document (materials only ever live under one).
+  if (list?.document_id) {
+    revalidatePath(`/documents/${list.document_id}`);
+    redirect(`/documents/${list.document_id}`);
+  }
+  redirect("/dashboard");
 }
 
 // ---------- internal helpers (not server actions) ----------
@@ -270,6 +237,17 @@ async function syncDocumentMaterials(
     const mk = it.markup_pct ?? list.markup_pct ?? 0;
     return sum + Math.round((it.qty ?? 0) * (it.unit_cost ?? 0) * (1 + mk / 100));
   }, 0);
+
+  // Empty / unpriced list => no "Materials" line on the document at all.
+  if (total <= 0) {
+    await supabase
+      .from("line_items")
+      .delete()
+      .eq("document_id", documentId)
+      .eq("material_list_id", listId);
+    await recomputeDocTotals(supabase, documentId);
+    return;
+  }
 
   const { data: existing } = await supabase
     .from("line_items")

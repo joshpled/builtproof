@@ -188,7 +188,7 @@ export function DocumentEditor({
             </div>
           ))}
           {materialsLine && (
-            <div className="grid grid-cols-12 items-center gap-2 rounded-[--radius] bg-bg/60 px-2 py-1.5">
+            <div className="grid grid-cols-12 items-center gap-2 rounded-[--radius] border border-accent/30 bg-accent/10 px-2 py-1.5">
               <div className="col-span-12 sm:col-span-6">
                 <span className="text-sm font-medium">{materialsLine.description}</span>
                 <Link

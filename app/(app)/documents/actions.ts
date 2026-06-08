@@ -166,6 +166,10 @@ export async function deleteDocument(id: string, jobId: string) {
     .single();
   if (doc?.signed_at) return;
 
+  // Materials lists exist only to serve this document — remove them with it
+  // (the FK is set-null, which would otherwise orphan the list).
+  await supabase.from("material_lists").delete().eq("document_id", id);
+
   const { error } = await supabase.from("documents").delete().eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath(`/jobs/${jobId}`);

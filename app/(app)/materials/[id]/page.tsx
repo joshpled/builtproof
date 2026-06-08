@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
 import { MaterialListEditor } from "@/components/material-list-editor";
 import { PageHeader } from "@/components/page-header";
-import type { MaterialListStatus, MaterialStore } from "@/lib/constants";
+import { titleCase, type MaterialListStatus, type MaterialStore } from "@/lib/constants";
 
 type DbItem = {
   name: string;
@@ -33,43 +33,40 @@ export default async function MaterialListPage({
 
   const { data: list } = await supabase
     .from("material_lists")
-    .select("*, jobs(id, title), material_items(*)")
+    .select("*, documents(id, type, number), material_items(*)")
     .eq("id", id)
     .single();
   if (!list) notFound();
 
-  let documents: {
+  const document = list.documents as unknown as {
     id: string;
     type: string;
     number: number | null;
-    signed_at: string | null;
-  }[] = [];
-  if (list.job_id) {
-    const { data } = await supabase
-      .from("documents")
-      .select("id, type, number, signed_at")
-      .eq("job_id", list.job_id)
-      .order("created_at", { ascending: false });
-    documents = data ?? [];
-  }
-
-  const job = list.jobs as unknown as { id: string; title: string } | null;
+  } | null;
   const items = ((list.material_items as DbItem[]) ?? []).sort(
     (a, b) => a.position - b.position
   );
   const org = profile.orgs;
+  const backHref = document ? `/documents/${document.id}` : "/dashboard";
+  const backLabel = document
+    ? `${titleCase(document.type)} #${document.number}`
+    : "Dashboard";
 
   return (
     <div className="mx-auto max-w-4xl">
       <Link
-        href={job ? `/jobs/${job.id}` : "/materials"}
+        href={backHref}
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft size={16} /> {job ? job.title : "Materials"}
+        <ArrowLeft size={16} /> {backLabel}
       </Link>
       <PageHeader
         title={list.name}
-        subtitle={job ? `For ${job.title}` : "Standalone list"}
+        subtitle={
+          document
+            ? `Bills onto ${titleCase(document.type)} #${document.number} as one line`
+            : "Materials list"
+        }
       />
 
       <MaterialListEditor
@@ -87,9 +84,7 @@ export default async function MaterialListPage({
           hd_store_id: org.hd_store_id,
           lowes_store_id: org.lowes_store_id,
         }}
-        job={job}
-        documents={documents}
-        attachedDocumentId={list.document_id}
+        document={document}
       />
     </div>
   );

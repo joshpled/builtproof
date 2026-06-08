@@ -2,16 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import {
-  Plus,
-  Trash2,
-  Save,
-  Printer,
-  ListChecks,
-  FileOutput,
-  Link2,
-  Unlink,
-} from "lucide-react";
+import { Plus, Trash2, Save, Printer, ListChecks, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,11 +27,7 @@ import {
   markedUpTotal,
   type CalcItem,
 } from "@/lib/materials/calc";
-import {
-  saveMaterialList,
-  attachMaterialsToDocument,
-  detachMaterialsFromDocument,
-} from "@/app/(app)/materials/actions";
+import { saveMaterialList, deleteMaterialList } from "@/app/(app)/materials/actions";
 
 type DbItem = {
   name: string;
@@ -66,13 +53,6 @@ type Row = {
   otherPrice: number | null; // cents (persisted via unit_cost when store === "other")
   markupPct: number | null; // per-item override
   notes: string | null;
-};
-
-type DocRef = {
-  id: string;
-  type: string;
-  number: number | null;
-  signed_at: string | null;
 };
 
 function unitCost(r: Row): number {
@@ -127,9 +107,7 @@ export function MaterialListEditor({
   listId,
   initial,
   org,
-  job,
-  documents,
-  attachedDocumentId,
+  document,
 }: {
   listId: string;
   initial: {
@@ -145,9 +123,7 @@ export function MaterialListEditor({
     hd_store_id: string | null;
     lowes_store_id: string | null;
   };
-  job: { id: string; title: string } | null;
-  documents: DocRef[];
-  attachedDocumentId: string | null;
+  document: { id: string; type: string; number: number | null } | null;
 }) {
   const [name, setName] = useState(initial.name);
   const [markup, setMarkup] = useState(initial.markup_pct);
@@ -158,10 +134,6 @@ export function MaterialListEditor({
   );
   const [pending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
-
-  const unsignedDocs = documents.filter((d) => !d.signed_at);
-  const [targetDoc, setTargetDoc] = useState(unsignedDocs[0]?.id ?? "");
-  const attachedDoc = documents.find((d) => d.id === attachedDocumentId) ?? null;
 
   const calcItems: CalcItem[] = rows.map((r) => ({
     qty: r.qty,
@@ -242,40 +214,39 @@ export function MaterialListEditor({
     downloadBlob(blob, `pickup-${slug(name)}.pdf`);
   }
 
-  function attach() {
-    if (!targetDoc) return;
+  function removeList() {
     startTransition(async () => {
-      await saveMaterialList(listId, {
-        name,
-        markup_pct: markup,
-        status,
-        notes: notes.trim() || null,
-        items: rows.map((r) => ({
-          name: r.name,
-          model: r.model,
-          qty: r.qty,
-          unit: r.unit,
-          store: r.store,
-          hd_price: r.hdPrice,
-          lowes_price: r.lowesPrice,
-          unit_cost: unitCost(r),
-          markup_pct: r.markupPct,
-          notes: r.notes,
-        })),
-      });
-      await attachMaterialsToDocument(listId, targetDoc);
-      setSaved(true);
-    });
-  }
-  function detach() {
-    if (!attachedDoc) return;
-    startTransition(async () => {
-      await detachMaterialsFromDocument(listId, attachedDoc.id);
+      await deleteMaterialList(listId);
     });
   }
 
   return (
     <div className="space-y-6">
+      {/* Context banner — this list lives to fill one document */}
+      {document && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-accent/40 bg-accent/10 p-4">
+          <span className="flex items-center gap-2 text-sm">
+            <ListChecks size={18} className="text-accent" />
+            <span>
+              Materials for{" "}
+              <Link
+                href={`/documents/${document.id}`}
+                className="font-semibold text-accent hover:underline"
+              >
+                {titleCase(document.type)} #{document.number}
+              </Link>
+              . Everything here bills as <span className="font-semibold">one line</span>:{" "}
+              {formatCurrency(marked)}.
+            </span>
+          </span>
+          <Link href={`/documents/${document.id}`}>
+            <Button type="button" variant="outline" size="sm">
+              <ArrowLeft size={16} /> Back to {titleCase(document.type)}
+            </Button>
+          </Link>
+        </div>
+      )}
+
       {/* List meta */}
       <div className="grid gap-4 rounded-[--radius] border border-border bg-surface p-5 sm:grid-cols-3">
         <div className="sm:col-span-1">
@@ -495,72 +466,22 @@ export function MaterialListEditor({
         </Button>
       </div>
 
-      {/* Add to a proposal / invoice */}
-      <div className="rounded-[--radius] border border-border bg-surface p-5">
-        <p className="label-industrial mb-3">Bill on a proposal / invoice</p>
-        {attachedDoc ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm">
-              Attached to{" "}
-              <Link
-                href={`/documents/${attachedDoc.id}`}
-                className="font-medium text-accent hover:underline"
-              >
-                {titleCase(attachedDoc.type)} #{attachedDoc.number}
-              </Link>{" "}
-              as a single {formatCurrency(marked)} line.{" "}
-              <span className="text-muted">Save to re-sync after edits.</span>
-            </p>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-danger"
-              onClick={detach}
-              disabled={pending}
-            >
-              <Unlink size={16} /> Remove from document
-            </Button>
-          </div>
-        ) : !job ? (
-          <p className="text-sm text-muted">
-            This list isn&apos;t linked to a job. Create a materials list from a job to
-            bill it on that job&apos;s proposal or invoice.
-          </p>
-        ) : unsignedDocs.length === 0 ? (
-          <p className="text-sm text-muted">
-            No open documents on{" "}
-            <Link href={`/jobs/${job.id}`} className="text-accent hover:underline">
-              {job.title}
-            </Link>
-            . Create a proposal or invoice first, then attach this list.
-          </p>
-        ) : (
-          <div className="flex flex-wrap items-end gap-3">
-            <div>
-              <Label htmlFor="ml-doc">Document</Label>
-              <Select
-                id="ml-doc"
-                className="w-56"
-                value={targetDoc}
-                onChange={(e) => setTargetDoc(e.target.value)}
-              >
-                {unsignedDocs.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {titleCase(d.type)} #{d.number}
-                  </option>
-                ))}
-              </Select>
-            </div>
-            <Button type="button" variant="dark" onClick={attach} disabled={pending}>
-              <FileOutput size={16} /> Add as one line
-            </Button>
-            <p className="flex items-center gap-1 text-xs text-muted">
-              <Link2 size={12} /> Adds &ldquo;{name || "Materials"}&rdquo; ·{" "}
-              {formatCurrency(marked)} (incl. {markup}% markup)
-            </p>
-          </div>
-        )}
+      {/* Remove */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-border bg-surface p-4">
+        <p className="text-xs text-muted">
+          Saving updates the single &ldquo;{name || "Materials"}&rdquo; line on{" "}
+          {document ? `${titleCase(document.type)} #${document.number}` : "the document"}.
+        </p>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="text-danger"
+          onClick={removeList}
+          disabled={pending}
+        >
+          <Trash2 size={16} /> Remove materials list
+        </Button>
       </div>
     </div>
   );
