@@ -61,8 +61,8 @@ export default async function AppLayout({
         </header>
 
         {/* Mobile bottom nav */}
-        <nav className="order-last flex items-center justify-around border-t border-border bg-charcoal px-2 py-2 md:hidden">
-          <AppNav />
+        <nav className="order-last flex items-stretch border-t border-border bg-charcoal px-1 py-1.5 md:hidden">
+          <AppNav variant="bottom" />
         </nav>
 
         <main className="flex-1 overflow-y-auto p-4 md:p-8">{children}</main>
