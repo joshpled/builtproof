@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2, Download, Save, ListChecks } from "lucide-react";
+import { useAutosave } from "@/lib/use-autosave";
+import { SaveStatusBadge } from "@/components/save-status";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -56,8 +58,26 @@ export function DocumentEditor({
   const [notes, setNotes] = useState(initial.notes ?? "");
   const [dueDate, setDueDate] = useState(initial.due_date ?? "");
   const [status, setStatus] = useState<DocStatus>(initial.status);
-  const [pending, startTransition] = useTransition();
-  const [saved, setSaved] = useState(false);
+
+  const { status: saveState, schedule, saveNow } = useAutosave(
+    () => ({
+      items: rows.map((r) => ({
+        description: r.description,
+        qty: r.qty,
+        unit_price: Math.round(r.unitPrice * 100),
+      })),
+      tax: Math.round(tax * 100),
+      notes: notes.trim() || null,
+      due_date: dueDate || null,
+      status,
+    }),
+    (payload) => saveDocument(docId, payload),
+    { enabled: !locked }
+  );
+  // Change handlers call setSaved(false); reuse that to trigger debounced autosave.
+  const setSaved = (dirty: boolean) => {
+    if (!dirty) schedule();
+  };
 
   const rowsSubtotal = rows.reduce((sum, r) => sum + Math.round(r.qty * r.unitPrice * 100), 0);
   const materialsAmount = materialsLine?.amount ?? 0;
@@ -74,23 +94,7 @@ export function DocumentEditor({
   }
   function removeRow(idx: number) {
     setRows((rs) => (rs.length > 1 ? rs.filter((_, i) => i !== idx) : rs));
-  }
-
-  function save() {
-    startTransition(async () => {
-      await saveDocument(docId, {
-        items: rows.map((r) => ({
-          description: r.description,
-          qty: r.qty,
-          unit_price: Math.round(r.unitPrice * 100),
-        })),
-        tax: taxCents,
-        notes: notes.trim() || null,
-        due_date: dueDate || null,
-        status,
-      });
-      setSaved(true);
-    });
+    setSaved(false);
   }
 
   async function download() {
@@ -261,9 +265,12 @@ export function DocumentEditor({
       {/* Actions */}
       <div className="flex flex-wrap items-center gap-3">
         {!locked && (
-          <Button type="button" onClick={save} disabled={pending}>
-            <Save size={16} /> {pending ? "Saving…" : saved ? "Saved" : "Save"}
-          </Button>
+          <>
+            <Button type="button" onClick={saveNow} disabled={saveState === "saving"}>
+              <Save size={16} /> Save
+            </Button>
+            <SaveStatusBadge status={saveState} onRetry={saveNow} />
+          </>
         )}
         <Button type="button" variant="dark" onClick={download}>
           <Download size={16} /> Download {locked ? "signed PDF" : "PDF"}

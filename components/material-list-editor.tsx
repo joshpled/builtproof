@@ -28,6 +28,8 @@ import {
   type CalcItem,
 } from "@/lib/materials/calc";
 import { saveMaterialList, deleteMaterialList } from "@/app/(app)/materials/actions";
+import { useAutosave } from "@/lib/use-autosave";
+import { SaveStatusBadge } from "@/components/save-status";
 
 type DbItem = {
   name: string;
@@ -133,7 +135,33 @@ export function MaterialListEditor({
     initial.items.length ? initial.items.map(toRow) : [emptyRow()]
   );
   const [pending, startTransition] = useTransition();
-  const [saved, setSaved] = useState(false);
+
+  const { status: saveState, schedule, saveNow } = useAutosave(
+    () => ({
+      name,
+      markup_pct: markup,
+      status,
+      notes: notes.trim() || null,
+      items: rows.map((r) => ({
+        name: r.name,
+        model: r.model,
+        qty: r.qty,
+        unit: r.unit,
+        store: r.store,
+        hd_price: r.hdPrice,
+        lowes_price: r.lowesPrice,
+        unit_cost: unitCost(r),
+        markup_pct: r.markupPct,
+        notes: r.notes,
+      })),
+    }),
+    (payload) => saveMaterialList(listId, payload),
+    { delay: 900 }
+  );
+  // Change handlers call setSaved(false); reuse that to trigger debounced autosave.
+  const setSaved = (dirty: boolean) => {
+    if (!dirty) schedule();
+  };
 
   const calcItems: CalcItem[] = rows.map((r) => ({
     qty: r.qty,
@@ -157,30 +185,6 @@ export function MaterialListEditor({
   function removeRow(idx: number) {
     setRows((rs) => (rs.length > 1 ? rs.filter((_, i) => i !== idx) : rs));
     setSaved(false);
-  }
-
-  function save() {
-    startTransition(async () => {
-      await saveMaterialList(listId, {
-        name,
-        markup_pct: markup,
-        status,
-        notes: notes.trim() || null,
-        items: rows.map((r) => ({
-          name: r.name,
-          model: r.model,
-          qty: r.qty,
-          unit: r.unit,
-          store: r.store,
-          hd_price: r.hdPrice,
-          lowes_price: r.lowesPrice,
-          unit_cost: unitCost(r),
-          markup_pct: r.markupPct,
-          notes: r.notes,
-        })),
-      });
-      setSaved(true);
-    });
   }
 
   function pdfData(): MaterialsPdfData {
@@ -455,9 +459,10 @@ export function MaterialListEditor({
 
       {/* Actions */}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" onClick={save} disabled={pending}>
-          <Save size={16} /> {pending ? "Saving…" : saved ? "Saved" : "Save"}
+        <Button type="button" onClick={saveNow} disabled={saveState === "saving"}>
+          <Save size={16} /> Save
         </Button>
+        <SaveStatusBadge status={saveState} onRetry={saveNow} />
         <Button type="button" variant="dark" onClick={printList}>
           <Printer size={16} /> Print list
         </Button>
