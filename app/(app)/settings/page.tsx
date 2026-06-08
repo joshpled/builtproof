@@ -38,6 +38,28 @@ export default async function SettingsPage() {
             <Label htmlFor="address">Address</Label>
             <Input id="address" name="address" defaultValue={org.address ?? ""} />
           </div>
+
+          <div className="border-t border-border pt-4">
+            <p className="label-industrial mb-1">Materials pricing</p>
+            <p className="mb-3 text-xs text-muted">
+              Builds local Home Depot / Lowe&apos;s price-check links for your materials lists.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <Label htmlFor="materials_zip">ZIP code</Label>
+                <Input id="materials_zip" name="materials_zip" defaultValue={org.materials_zip ?? ""} />
+              </div>
+              <div>
+                <Label htmlFor="hd_store_id">Home Depot store #</Label>
+                <Input id="hd_store_id" name="hd_store_id" defaultValue={org.hd_store_id ?? ""} />
+              </div>
+              <div>
+                <Label htmlFor="lowes_store_id">Lowe&apos;s store #</Label>
+                <Input id="lowes_store_id" name="lowes_store_id" defaultValue={org.lowes_store_id ?? ""} />
+              </div>
+            </div>
+          </div>
+
           <Button type="submit">Save changes</Button>
         </form>
       </div>

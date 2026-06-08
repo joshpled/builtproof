@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft, Trash2, ListChecks, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
 import { recordPayment, deleteDocument } from "../actions";
+import { createMaterialListForDocument } from "@/app/(app)/materials/actions";
 import { DocumentEditor } from "@/components/document-editor";
 import { SignControls } from "@/components/sign-controls";
 import { PageHeader } from "@/components/page-header";
@@ -46,13 +47,33 @@ export default async function DocumentDetailPage({
     .limit(1)
     .maybeSingle();
 
+  // A materials list folded into this document shows as one "Materials" line.
+  const { data: materialList } = await supabase
+    .from("material_lists")
+    .select("id, name, material_items(qty, unit_cost)")
+    .eq("document_id", id)
+    .maybeSingle();
+
   const job = doc.jobs as unknown as {
     id: string;
     title: string;
     customers: { name: string; address: string | null; phone: string | null; email: string | null };
   };
-  const items = (doc.line_items as unknown as { description: string; qty: number; unit_price: number; position: number }[])
-    .sort((a, b) => a.position - b.position);
+  const allItems = (doc.line_items as unknown as {
+    description: string;
+    qty: number;
+    unit_price: number;
+    amount: number;
+    position: number;
+    material_list_id: string | null;
+  }[]).sort((a, b) => a.position - b.position);
+  // Manual lines are editable; the materials roll-up renders as a locked row.
+  const items = allItems.filter((i) => !i.material_list_id);
+  const materialsRow = allItems.find((i) => i.material_list_id) ?? null;
+  const materialCount =
+    (materialList?.material_items as { qty: number; unit_cost: number }[] | undefined)
+      ?.length ?? 0;
+  const materialTotal = materialsRow?.amount ?? 0;
 
   const paid = (payments ?? []).reduce((s, p) => s + p.amount, 0);
   const balance = doc.total - paid;
@@ -107,7 +128,76 @@ export default async function DocumentDetailPage({
           due_date: doc.due_date,
           status: doc.status as DocStatus,
         }}
+        materialsLine={
+          materialsRow
+            ? {
+                description: materialsRow.description,
+                amount: materialsRow.amount,
+                listId: materialsRow.material_list_id!,
+              }
+            : null
+        }
       />
+
+      {/* Materials list — collect many items here; bills as one line. No pre-step. */}
+      {!doc.signed_at ? (
+        materialList ? (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-accent/40 bg-accent/10 p-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/20 text-accent">
+                <ListChecks size={18} />
+              </span>
+              <div>
+                <p className="font-semibold">Materials list</p>
+                <p className="text-sm text-muted">
+                  {materialCount} item{materialCount === 1 ? "" : "s"} ·{" "}
+                  {formatCurrency(materialTotal)} · bills as one line
+                </p>
+              </div>
+            </div>
+            <Link href={`/materials/${materialList.id}`}>
+              <Button size="sm">
+                <ListChecks size={16} /> Open list
+              </Button>
+            </Link>
+          </div>
+        ) : (
+          <form
+            action={createMaterialListForDocument.bind(null, id)}
+            className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-dashed border-accent/50 bg-accent/5 p-5"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/15 text-accent">
+                <ListChecks size={18} />
+              </span>
+              <div>
+                <p className="font-semibold">Lots of materials? Build a list</p>
+                <p className="text-sm text-muted">
+                  Add many items and compare store prices in one place — they bill here as a
+                  single &ldquo;Materials&rdquo; line.
+                </p>
+              </div>
+            </div>
+            <Button type="submit" size="sm">
+              <Plus size={16} /> Add materials list
+            </Button>
+          </form>
+        )
+      ) : (
+        materialList && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-border bg-surface p-5">
+            <p className="text-sm text-muted">
+              Materials list · {materialCount} item{materialCount === 1 ? "" : "s"} ·{" "}
+              {formatCurrency(materialTotal)}
+            </p>
+            <Link href={`/materials/${materialList.id}`}>
+              <Button variant="outline" size="sm">
+                <ListChecks size={16} /> View list
+              </Button>
+            </Link>
+          </div>
+        )
+      )}
 
       {/* Payments — only meaningful for invoices/receipts, but allowed for all */}
       <div className="mt-6 rounded-[--radius] border border-border bg-surface p-5">

@@ -57,7 +57,30 @@ export async function saveDocument(
     .map((i) => ({ description: i.description, qty: num(i.qty), unit_price: num(i.unit_price) }))
     .filter((i) => i.description.trim() || i.unit_price > 0);
   const tax = num(payload.tax);
-  const subtotal = items.reduce((s, i) => s + Math.round(i.qty * i.unit_price), 0);
+
+  // Replace only the manually-edited lines. A line tagged with material_list_id
+  // is the rolled-up "Materials" line owned by a materials list — leave it intact.
+  await supabase.from("line_items").delete().eq("document_id", id).is("material_list_id", null);
+  if (items.length) {
+    const rows = items.map((i, idx) => ({
+      org_id: profile.org_id,
+      document_id: id,
+      description: i.description,
+      qty: i.qty,
+      unit_price: i.unit_price,
+      amount: Math.round(i.qty * i.unit_price),
+      position: idx,
+    }));
+    const { error: liErr } = await supabase.from("line_items").insert(rows);
+    if (liErr) throw new Error(liErr.message);
+  }
+
+  // Recompute subtotal across ALL lines (manual + any materials roll-up).
+  const { data: allLines } = await supabase
+    .from("line_items")
+    .select("amount")
+    .eq("document_id", id);
+  const subtotal = (allLines ?? []).reduce((s, l) => s + (l.amount ?? 0), 0);
   const total = subtotal + tax;
 
   // Payments are authoritative: if recorded payments cover the total, the doc is
@@ -82,22 +105,6 @@ export async function saveDocument(
     })
     .eq("id", id);
   if (docErr) throw new Error(docErr.message);
-
-  // Replace line items
-  await supabase.from("line_items").delete().eq("document_id", id);
-  if (items.length) {
-    const rows = items.map((i, idx) => ({
-      org_id: profile.org_id,
-      document_id: id,
-      description: i.description,
-      qty: i.qty,
-      unit_price: i.unit_price,
-      amount: Math.round(i.qty * i.unit_price),
-      position: idx,
-    }));
-    const { error: liErr } = await supabase.from("line_items").insert(rows);
-    if (liErr) throw new Error(liErr.message);
-  }
 
   revalidatePath(`/documents/${id}`);
   return { ok: true };
@@ -158,6 +165,10 @@ export async function deleteDocument(id: string, jobId: string) {
     .eq("id", id)
     .single();
   if (doc?.signed_at) return;
+
+  // Materials lists exist only to serve this document — remove them with it
+  // (the FK is set-null, which would otherwise orphan the list).
+  await supabase.from("material_lists").delete().eq("document_id", id);
 
   const { error } = await supabase.from("documents").delete().eq("id", id);
   if (error) throw new Error(error.message);
