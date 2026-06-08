@@ -33,7 +33,7 @@ export default async function MaterialListPage({
 
   const { data: list } = await supabase
     .from("material_lists")
-    .select("*, documents(id, type, number), material_items(*)")
+    .select("*, documents(id, type, number, signed_at), material_items(*)")
     .eq("id", id)
     .single();
   if (!list) notFound();
@@ -42,7 +42,10 @@ export default async function MaterialListPage({
     id: string;
     type: string;
     number: number | null;
+    signed_at: string | null;
   } | null;
+  // A signed document is a locked legal record — its materials freeze too.
+  const locked = !!document?.signed_at;
   const items = ((list.material_items as DbItem[]) ?? []).sort(
     (a, b) => a.position - b.position
   );
@@ -85,6 +88,7 @@ export default async function MaterialListPage({
           lowes_store_id: org.lowes_store_id,
         }}
         document={document}
+        locked={locked}
       />
     </div>
   );

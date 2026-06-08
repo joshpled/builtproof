@@ -74,6 +74,23 @@ export async function saveMaterialList(
   if (!profile) redirect("/login");
   const supabase = await createClient();
 
+  // A signed document is a locked legal record — its materials can't change.
+  const { data: owner } = await supabase
+    .from("material_lists")
+    .select("document_id")
+    .eq("id", id)
+    .single();
+  if (owner?.document_id) {
+    const { data: ownerDoc } = await supabase
+      .from("documents")
+      .select("signed_at")
+      .eq("id", owner.document_id)
+      .single();
+    if (ownerDoc?.signed_at) {
+      return { error: "The linked document is signed — this materials list is locked." };
+    }
+  }
+
   const cents = (n: number | null) =>
     n != null && Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
 
@@ -195,6 +212,14 @@ export async function deleteMaterialList(id: string) {
     .eq("id", id)
     .single();
   if (list?.document_id) {
+    const { data: ownerDoc } = await supabase
+      .from("documents")
+      .select("signed_at")
+      .eq("id", list.document_id)
+      .single();
+    if (ownerDoc?.signed_at) {
+      return { error: "The linked document is signed — materials are locked." };
+    }
     await supabase
       .from("line_items")
       .delete()

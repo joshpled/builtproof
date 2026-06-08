@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Plus, Trash2, Save, Printer, ListChecks, ArrowLeft } from "lucide-react";
+import { Plus, Trash2, Save, Printer, ListChecks, ArrowLeft, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -110,6 +110,7 @@ export function MaterialListEditor({
   initial,
   org,
   document,
+  locked = false,
 }: {
   listId: string;
   initial: {
@@ -126,6 +127,7 @@ export function MaterialListEditor({
     lowes_store_id: string | null;
   };
   document: { id: string; type: string; number: number | null } | null;
+  locked?: boolean;
 }) {
   const [name, setName] = useState(initial.name);
   const [markup, setMarkup] = useState(initial.markup_pct);
@@ -156,7 +158,7 @@ export function MaterialListEditor({
       })),
     }),
     (payload) => saveMaterialList(listId, payload),
-    { delay: 900 }
+    { delay: 900, enabled: !locked }
   );
   // Change handlers call setSaved(false); reuse that to trigger debounced autosave.
   const setSaved = (dirty: boolean) => {
@@ -251,6 +253,18 @@ export function MaterialListEditor({
         </div>
       )}
 
+      {locked && (
+        <div className="flex items-center gap-2 rounded-[--radius] border border-border bg-bg px-4 py-3 text-sm text-muted">
+          <Lock size={16} /> Locked —{" "}
+          {document ? `${titleCase(document.type)} #${document.number}` : "the document"} is
+          signed, so these materials can&rsquo;t change.
+        </div>
+      )}
+
+      <fieldset
+        disabled={locked}
+        className="m-0 space-y-6 border-0 p-0 disabled:opacity-70"
+      >
       {/* List meta */}
       <div className="grid gap-4 rounded-[--radius] border border-border bg-surface p-5 sm:grid-cols-3">
         <div className="sm:col-span-1">
@@ -456,13 +470,18 @@ export function MaterialListEditor({
           }}
         />
       </div>
+      </fieldset>
 
       {/* Actions */}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" onClick={saveNow} disabled={saveState === "saving"}>
-          <Save size={16} /> Save
-        </Button>
-        <SaveStatusBadge status={saveState} onRetry={saveNow} />
+        {!locked && (
+          <>
+            <Button type="button" onClick={saveNow} disabled={saveState === "saving"}>
+              <Save size={16} /> Save
+            </Button>
+            <SaveStatusBadge status={saveState} onRetry={saveNow} />
+          </>
+        )}
         <Button type="button" variant="dark" onClick={printList}>
           <Printer size={16} /> Print list
         </Button>
@@ -472,22 +491,24 @@ export function MaterialListEditor({
       </div>
 
       {/* Remove */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-border bg-surface p-4">
-        <p className="text-xs text-muted">
-          Saving updates the single &ldquo;{name || "Materials"}&rdquo; line on{" "}
-          {document ? `${titleCase(document.type)} #${document.number}` : "the document"}.
-        </p>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="text-danger"
-          onClick={removeList}
-          disabled={pending}
-        >
-          <Trash2 size={16} /> Remove materials list
-        </Button>
-      </div>
+      {!locked && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-border bg-surface p-4">
+          <p className="text-xs text-muted">
+            Saving updates the single &ldquo;{name || "Materials"}&rdquo; line on{" "}
+            {document ? `${titleCase(document.type)} #${document.number}` : "the document"}.
+          </p>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="text-danger"
+            onClick={removeList}
+            disabled={pending}
+          >
+            <Trash2 size={16} /> Remove materials list
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
