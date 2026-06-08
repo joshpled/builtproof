@@ -23,6 +23,15 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --radius: 0.5rem;
+
+  /* Accessibility: upshifted type scale (~one step larger for older users) */
+  --text-xs: 0.875rem; /* 14px */
+  --text-sm: 1rem; /* 16px */
+  --text-base: 1.125rem; /* 18px — base */
+  --text-lg: 1.25rem; /* 20px */
+  --text-xl: 1.5rem; /* 24px */
+  --text-2xl: 1.875rem; /* 30px */
+  --text-3xl: 2.25rem; /* 36px */
 }
 
 * {
@@ -33,6 +42,8 @@ body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 1.125rem; /* 18px base for readability */
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -41,6 +52,6 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 600;
-  font-size: 0.7rem;
+  font-size: 0.8125rem; /* 13px — readable uppercase label */
   color: var(--color-muted);
 }

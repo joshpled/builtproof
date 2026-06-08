@@ -23,13 +23,13 @@ export function AppNav() {
             key={href}
             href={href}
             className={cn(
-              "flex items-center gap-3 rounded-[--radius] px-3 py-2 text-sm font-medium transition-colors",
+              "flex items-center gap-3 rounded-[--radius] px-3 py-2.5 text-base font-medium transition-colors",
               active
                 ? "bg-accent text-accent-fg"
                 : "text-charcoal-fg/70 hover:bg-steel hover:text-charcoal-fg"
             )}
           >
-            <Icon size={18} />
+            <Icon size={22} />
             {label}
           </Link>
         );

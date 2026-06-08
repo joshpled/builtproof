@@ -19,14 +19,14 @@ export default async function AppLayout({
   if (aal?.nextLevel === "aal2" && aal.currentLevel === "aal1") redirect("/mfa");
 
   return (
-    <div className="flex min-h-full">
-      {/* Sidebar (desktop) */}
-      <aside className="hidden w-60 shrink-0 flex-col bg-charcoal p-4 md:flex">
+    <div className="flex h-dvh overflow-hidden">
+      {/* Sidebar (desktop) — stays put while content scrolls */}
+      <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto bg-charcoal p-4 md:flex">
         <div className="mb-6 flex items-center gap-2 px-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-[--radius] bg-surface/10 text-accent">
             <Wrench size={18} />
           </span>
-          <span className="text-lg font-extrabold tracking-tight text-charcoal-fg">
+          <span className="text-xl font-extrabold tracking-tight text-charcoal-fg">
             Builtproof
           </span>
         </div>
@@ -34,12 +34,12 @@ export default async function AppLayout({
           <AppNav />
         </nav>
         <div className="mt-4 border-t border-steel/40 pt-4">
-          <p className="px-2 text-xs font-semibold text-charcoal-fg">
+          <p className="px-2 text-sm font-semibold text-charcoal-fg">
             {profile.orgs.name}
           </p>
-          <p className="px-2 text-xs text-charcoal-fg/50">{profile.full_name}</p>
+          <p className="px-2 text-sm text-charcoal-fg/50">{profile.full_name}</p>
           <form action={signOut}>
-            <button className="mt-2 flex w-full items-center gap-2 rounded-[--radius] px-2 py-1.5 text-sm text-charcoal-fg/70 hover:bg-steel hover:text-charcoal-fg">
+            <button className="mt-2 flex w-full items-center gap-2 rounded-[--radius] px-2 py-1.5 text-base text-charcoal-fg/70 hover:bg-steel hover:text-charcoal-fg">
               <LogOut size={16} /> Sign out
             </button>
           </form>
@@ -47,7 +47,7 @@ export default async function AppLayout({
       </aside>
 
       {/* Mobile top bar */}
-      <div className="flex w-full flex-col">
+      <div className="flex w-full flex-col overflow-hidden min-w-0">
         <header className="flex items-center justify-between border-b border-border bg-charcoal px-4 py-3 md:hidden">
           <span className="flex items-center gap-2 text-charcoal-fg">
             <Wrench size={18} className="text-accent" />
