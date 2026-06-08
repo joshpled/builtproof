@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import {
   setUnlockCookie,
@@ -11,6 +12,18 @@ import {
 } from "@/lib/pin-lock";
 
 export type FormState = { error?: string; ok?: string } | null;
+
+// The deployment's own origin, derived from the request — so OAuth/email links
+// come back to THIS environment (localhost, Vercel preview, or prod) instead of a
+// static NEXT_PUBLIC_SITE_URL that's wrong on preview deployments.
+async function siteOrigin(): Promise<string> {
+  const h = await headers();
+  const origin = h.get("origin");
+  if (origin) return origin;
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  if (host) return `${h.get("x-forwarded-proto") ?? "https"}://${host}`;
+  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+}
 
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
   const email = String(formData.get("email"));
@@ -36,13 +49,12 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const full_name = String(formData.get("full_name") ?? "");
   const supabase = await createClient();
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { company_name, full_name },
-      emailRedirectTo: `${siteUrl}/auth/callback`,
+      emailRedirectTo: `${await siteOrigin()}/auth/callback`,
     },
   });
   if (error) return { error: error.message };
@@ -61,10 +73,9 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes (prevState, formData); we need neither.
 export async function signInWithGoogle(_prev: FormState, _formData: FormData): Promise<FormState> {
   const supabase = await createClient();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${siteUrl}/auth/callback?next=/dashboard` },
+    options: { redirectTo: `${await siteOrigin()}/auth/callback?next=/dashboard` },
   });
   if (error) return { error: error.message };
   if (data.url) redirect(data.url); // server-side OAuth returns the URL to send the user to
