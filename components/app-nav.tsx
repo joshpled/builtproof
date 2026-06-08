@@ -32,7 +32,7 @@ export function AppNav({
               // Bottom bar: equal-width, icon-over-label, can't overflow.
               // Sidebar: roomy horizontal row.
               bottom
-                ? "min-w-0 flex-1 flex-col items-center gap-1 px-1 py-1.5 text-xs"
+                ? "min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1 text-center text-xs leading-none"
                 : "items-center gap-3 px-3 py-2.5 text-base",
               active
                 ? bottom

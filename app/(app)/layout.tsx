@@ -19,7 +19,9 @@ export default async function AppLayout({
   if (aal?.nextLevel === "aal2" && aal.currentLevel === "aal1") redirect("/mfa");
 
   return (
-    <div className="flex h-dvh overflow-hidden">
+    // h-svh (stable small-viewport height) so the mobile browser toolbar
+    // showing/hiding doesn't resize the shell and make the bars jump.
+    <div className="flex h-svh overflow-hidden">
       {/* Sidebar (desktop) — stays put while content scrolls */}
       <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto bg-charcoal p-4 md:flex">
         <div className="mb-6 flex items-center gap-2 px-2">
@@ -46,9 +48,9 @@ export default async function AppLayout({
         </div>
       </aside>
 
-      {/* Mobile top bar */}
-      <div className="flex w-full flex-col overflow-hidden min-w-0">
-        <header className="flex items-center justify-between border-b border-border bg-charcoal px-4 py-3 md:hidden">
+      {/* Mobile column: fixed top bar, scrolling middle, fixed bottom nav */}
+      <div className="flex w-full min-w-0 flex-col overflow-hidden">
+        <header className="flex shrink-0 items-center justify-between border-b border-border bg-charcoal px-4 py-3 md:hidden">
           <span className="flex items-center gap-2 text-charcoal-fg">
             <Wrench size={18} className="text-accent" />
             <span className="font-extrabold">Builtproof</span>
@@ -60,12 +62,15 @@ export default async function AppLayout({
           </form>
         </header>
 
-        {/* Mobile bottom nav */}
-        <nav className="order-last flex items-stretch border-t border-border bg-charcoal px-1 py-1.5 md:hidden">
+        {/* Mobile bottom nav — shrink-0 so it never compresses; safe-area pad
+            keeps it above the iOS home indicator. */}
+        <nav className="order-last flex shrink-0 items-stretch border-t border-border bg-charcoal px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:hidden">
           <AppNav variant="bottom" />
         </nav>
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-8">{children}</main>
+        <main className="flex-1 overflow-y-auto overscroll-contain p-4 md:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );
