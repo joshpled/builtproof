@@ -7,7 +7,9 @@
 -- rate-limited server-side (5 tries -> 15 min lock) so a stolen device cannot brute
 -- force it offline.
 
-create extension if not exists pgcrypto;
+-- Supabase installs extensions into the `extensions` schema; create it there and
+-- schema-qualify crypt/gen_salt below (these run with search_path = public).
+create extension if not exists pgcrypto with schema extensions;
 
 create table user_pins (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -30,7 +32,7 @@ begin
   if auth.uid() is null then raise exception 'not authenticated'; end if;
   if p_pin !~ '^[0-9]{4,8}$' then raise exception 'pin must be 4-8 digits'; end if;
   insert into user_pins (user_id, org_id, pin_hash)
-  values (auth.uid(), auth_org_id(), crypt(p_pin, gen_salt('bf')))
+  values (auth.uid(), auth_org_id(), extensions.crypt(p_pin, extensions.gen_salt('bf')))
   on conflict (user_id) do update
     set pin_hash = excluded.pin_hash,
         failed_attempts = 0,
@@ -62,7 +64,7 @@ begin
     return json_build_object('ok', false, 'locked_until', r.locked_until);
   end if;
 
-  if r.pin_hash = crypt(p_pin, r.pin_hash) then
+  if r.pin_hash = extensions.crypt(p_pin, r.pin_hash) then
     update user_pins set failed_attempts = 0, locked_until = null where user_id = auth.uid();
     return json_build_object('ok', true);
   end if;
