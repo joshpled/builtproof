@@ -15,11 +15,14 @@ import { PickupListPDF } from "@/components/pickup-list-pdf";
 import { formatCurrency } from "@/lib/utils";
 import {
   MATERIAL_LIST_STATUSES,
-  MATERIAL_STORE_LABELS,
-  titleCase,
+  type DocType,
   type MaterialListStatus,
   type MaterialStore,
 } from "@/lib/constants";
+import type { Locale } from "@/lib/i18n/config";
+import { useDict, useLocale } from "@/lib/i18n/client";
+import { t } from "@/lib/i18n/t";
+import { LangPicker } from "@/components/lang-picker";
 import {
   listCost,
   listSavings,
@@ -129,6 +132,8 @@ export function MaterialListEditor({
   document: { id: string; type: string; number: number | null } | null;
   locked?: boolean;
 }) {
+  const d = useDict();
+  const uiLocale = useLocale();
   const [name, setName] = useState(initial.name);
   const [markup, setMarkup] = useState(initial.markup_pct);
   const [status, setStatus] = useState<MaterialListStatus>(initial.status);
@@ -136,7 +141,13 @@ export function MaterialListEditor({
   const [rows, setRows] = useState<Row[]>(
     initial.items.length ? initial.items.map(toRow) : [emptyRow()]
   );
+  // Output language for the printable PDFs — independent of the UI language.
+  const [pdfLang, setPdfLang] = useState<Locale>(uiLocale);
   const [pending, startTransition] = useTransition();
+
+  const docName = document
+    ? `${d.pdf[document.type as DocType] ?? document.type} #${document.number}`
+    : d.materials.theDocument;
 
   const { status: saveState, schedule, saveNow } = useAutosave(
     () => ({
@@ -191,9 +202,10 @@ export function MaterialListEditor({
 
   function pdfData(): MaterialsPdfData {
     return {
-      listName: name || "Materials",
+      listName: name || d.materials.materials,
       orgName: org.name,
       zip: org.zip,
+      lang: pdfLang,
       items: rows
         .filter((r) => r.name.trim() || unitCost(r) > 0)
         .map((r) => ({
@@ -234,20 +246,22 @@ export function MaterialListEditor({
           <span className="flex items-center gap-2 text-sm">
             <ListChecks size={18} className="text-accent" />
             <span>
-              Materials for{" "}
+              {d.materials.materialsFor}{" "}
               <Link
                 href={`/documents/${document.id}`}
                 className="font-semibold text-accent hover:underline"
               >
-                {titleCase(document.type)} #{document.number}
+                {docName}
               </Link>
-              . Everything here bills as <span className="font-semibold">one line</span>:{" "}
-              {formatCurrency(marked)}.
+              . {t(d.materials.billsAsOneLine, { amount: formatCurrency(marked) })}
             </span>
           </span>
           <Link href={`/documents/${document.id}`}>
             <Button type="button" variant="outline" size="sm">
-              <ArrowLeft size={16} /> Back to {titleCase(document.type)}
+              <ArrowLeft size={16} />{" "}
+              {t(d.materials.backTo, {
+                doc: d.pdf[document.type as DocType] ?? document.type,
+              })}
             </Button>
           </Link>
         </div>
@@ -255,9 +269,7 @@ export function MaterialListEditor({
 
       {locked && (
         <div className="flex items-center gap-2 rounded-[--radius] border border-border bg-bg px-4 py-3 text-sm text-muted">
-          <Lock size={16} /> Locked —{" "}
-          {document ? `${titleCase(document.type)} #${document.number}` : "the document"} is
-          signed, so these materials can&rsquo;t change.
+          <Lock size={16} /> {t(d.materials.lockedNotice, { doc: docName })}
         </div>
       )}
 
@@ -268,7 +280,7 @@ export function MaterialListEditor({
       {/* List meta */}
       <div className="grid gap-4 rounded-[--radius] border border-border bg-surface p-5 sm:grid-cols-3">
         <div className="sm:col-span-1">
-          <Label htmlFor="ml-name">List name</Label>
+          <Label htmlFor="ml-name">{d.materials.listName}</Label>
           <Input
             id="ml-name"
             value={name}
@@ -279,7 +291,7 @@ export function MaterialListEditor({
           />
         </div>
         <div>
-          <Label htmlFor="ml-markup">Markup % (internal)</Label>
+          <Label htmlFor="ml-markup">{d.materials.markupPct}</Label>
           <Input
             id="ml-markup"
             type="number"
@@ -293,7 +305,7 @@ export function MaterialListEditor({
           />
         </div>
         <div>
-          <Label htmlFor="ml-status">Status</Label>
+          <Label htmlFor="ml-status">{d.materials.status}</Label>
           <Select
             id="ml-status"
             value={status}
@@ -304,7 +316,7 @@ export function MaterialListEditor({
           >
             {MATERIAL_LIST_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {titleCase(s)}
+                {d.statuses.materialList[s]}
               </option>
             ))}
           </Select>
@@ -313,7 +325,7 @@ export function MaterialListEditor({
 
       {/* Items */}
       <div className="rounded-[--radius] border border-border bg-surface p-5">
-        <p className="label-industrial mb-3">Materials</p>
+        <p className="label-industrial mb-3">{d.materials.materials}</p>
         <div className="space-y-3">
           {rows.map((r, idx) => (
             <div key={idx} className="rounded-[--radius] border border-border p-3">
@@ -340,7 +352,7 @@ export function MaterialListEditor({
                   type="button"
                   onClick={() => removeRow(idx)}
                   className="mt-2 text-muted hover:text-danger"
-                  aria-label="Remove material"
+                  aria-label={d.materials.removeMaterial}
                 >
                   <Trash2 size={16} />
                 </button>
@@ -348,7 +360,7 @@ export function MaterialListEditor({
 
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <Input
-                  placeholder="Model / SKU"
+                  placeholder={d.materials.modelSku}
                   className="sm:col-span-2"
                   value={r.model ?? ""}
                   onChange={(e) => setRow(idx, { model: e.target.value || null })}
@@ -357,12 +369,12 @@ export function MaterialListEditor({
                   type="number"
                   min={0}
                   step="any"
-                  placeholder="Qty"
+                  placeholder={d.materials.qty}
                   value={r.qty}
                   onChange={(e) => setRow(idx, { qty: Number(e.target.value) })}
                 />
                 <Input
-                  placeholder="Unit (ea, box…)"
+                  placeholder={d.materials.unitPlaceholder}
                   value={r.unit ?? ""}
                   onChange={(e) => setRow(idx, { unit: e.target.value || null })}
                 />
@@ -388,7 +400,7 @@ export function MaterialListEditor({
 
               <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
                 <label className="flex items-center gap-1 text-xs text-muted">
-                  Markup override %
+                  {d.materials.markupOverride}
                   <Input
                     type="number"
                     min={0}
@@ -412,7 +424,7 @@ export function MaterialListEditor({
           ))}
         </div>
         <Button type="button" variant="ghost" size="sm" className="mt-3" onClick={addRow}>
-          <Plus size={16} /> Add material
+          <Plus size={16} /> {d.materials.addMaterial}
         </Button>
       </div>
 
@@ -420,35 +432,37 @@ export function MaterialListEditor({
       <div className="grid gap-4 rounded-[--radius] border border-border bg-surface p-5 sm:grid-cols-2">
         <div className="space-y-1.5 text-sm">
           <div className="flex justify-between">
-            <span className="text-muted">Material cost</span>
+            <span className="text-muted">{d.materials.materialCost}</span>
             <span className="font-semibold">{formatCurrency(cost)}</span>
           </div>
           {savings > 0 && (
             <div className="flex justify-between">
-              <span className="text-muted">Saved by comparing</span>
+              <span className="text-muted">{d.materials.savedByComparing}</span>
               <span className="font-semibold text-success">
                 {formatCurrency(savings)}
               </span>
             </div>
           )}
           <div className="flex justify-between border-t border-border pt-1.5">
-            <span className="text-muted">Bill as 1 line (internal)</span>
+            <span className="text-muted">{d.materials.billAsOneLine}</span>
             <span className="font-bold">{formatCurrency(marked)}</span>
           </div>
           <p className="text-xs text-muted">
-            Customer sees a single &ldquo;{name || "Materials"}&rdquo; line at{" "}
-            {formatCurrency(marked)} — markup and per-store costs stay private.
+            {t(d.materials.customerSeesLine, {
+              name: name || d.materials.materials,
+              amount: formatCurrency(marked),
+            })}
           </p>
         </div>
         <div className="space-y-1.5 text-sm">
-          <p className="label-industrial">Cost by store</p>
+          <p className="label-industrial">{d.materials.costByStore}</p>
           {(["home_depot", "lowes", "other", "unset"] as const).map((st) => {
             const t = storeTotal(calcItems, st);
             if (t <= 0 && st !== "unset") return null;
             return (
               <div key={st} className="flex justify-between">
                 <span className="text-muted">
-                  {st === "unset" ? "Unassigned" : MATERIAL_STORE_LABELS[st]}
+                  {st === "unset" ? d.stores.unassigned : d.stores[st]}
                 </span>
                 <span>{formatCurrency(t)}</span>
               </div>
@@ -459,7 +473,7 @@ export function MaterialListEditor({
 
       {/* Notes */}
       <div className="rounded-[--radius] border border-border bg-surface p-5">
-        <Label htmlFor="ml-notes">Notes</Label>
+        <Label htmlFor="ml-notes">{d.materials.notes}</Label>
         <Textarea
           id="ml-notes"
           rows={2}
@@ -477,25 +491,35 @@ export function MaterialListEditor({
         {!locked && (
           <>
             <Button type="button" onClick={saveNow} disabled={saveState === "saving"}>
-              <Save size={16} /> Save
+              <Save size={16} /> {d.common.save}
             </Button>
             <SaveStatusBadge status={saveState} onRetry={saveNow} />
           </>
         )}
         <Button type="button" variant="dark" onClick={printList}>
-          <Printer size={16} /> Print list
+          <Printer size={16} /> {d.materials.printList}
         </Button>
         <Button type="button" variant="outline" onClick={printPickup}>
-          <ListChecks size={16} /> Pickup by store
+          <ListChecks size={16} /> {d.materials.pickupByStore}
         </Button>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted">{d.materials.pdfLanguage}</span>
+          <LangPicker
+            value={pdfLang}
+            onChange={setPdfLang}
+            label={d.materials.pdfLanguage}
+          />
+        </div>
       </div>
 
       {/* Remove */}
       {!locked && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-border bg-surface p-4">
           <p className="text-xs text-muted">
-            Saving updates the single &ldquo;{name || "Materials"}&rdquo; line on{" "}
-            {document ? `${titleCase(document.type)} #${document.number}` : "the document"}.
+            {t(d.materials.savingUpdatesLine, {
+              name: name || d.materials.materials,
+              doc: docName,
+            })}
           </p>
           <Button
             type="button"
@@ -505,7 +529,7 @@ export function MaterialListEditor({
             onClick={removeList}
             disabled={pending}
           >
-            <Trash2 size={16} /> Remove materials list
+            <Trash2 size={16} /> {d.materials.removeList}
           </Button>
         </div>
       )}

@@ -9,10 +9,14 @@ import {
   StyleSheet,
 } from "@react-pdf/renderer";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { titleCase } from "@/lib/constants";
+import type { DocType } from "@/lib/constants";
+import { defaultLocale, type Locale } from "@/lib/i18n/config";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 
 export type PdfData = {
   type: string;
+  /** Language the document is rendered in — independent of the UI language. */
+  lang?: Locale;
   number: number | null;
   issued_date: string | null;
   due_date: string | null;
@@ -50,6 +54,8 @@ const s = StyleSheet.create({
 });
 
 export function DocumentPDF({ data }: { data: PdfData }) {
+  const lang = data.lang ?? defaultLocale;
+  const d = dictionaries[lang];
   return (
     <Document>
       <Page size="A4" style={s.page}>
@@ -62,15 +68,15 @@ export function DocumentPDF({ data }: { data: PdfData }) {
             {data.org.email ? <Text style={s.muted}>{data.org.email}</Text> : null}
           </View>
           <View style={{ alignItems: "flex-end" }}>
-            <Text style={s.docType}>{titleCase(data.type)}</Text>
+            <Text style={s.docType}>{d.pdf[data.type as DocType] ?? data.type}</Text>
             <Text style={s.muted}>#{data.number ?? "—"}</Text>
-            <Text style={[s.muted, { marginTop: 4 }]}>Issued {data.issued_date ?? "—"}</Text>
-            {data.due_date ? <Text style={s.muted}>Due {data.due_date}</Text> : null}
+            <Text style={[s.muted, { marginTop: 4 }]}>{d.pdf.issued} {data.issued_date ?? "—"}</Text>
+            {data.due_date ? <Text style={s.muted}>{d.pdf.due} {data.due_date}</Text> : null}
           </View>
         </View>
 
         <View style={s.section}>
-          <Text style={s.label}>Bill to</Text>
+          <Text style={s.label}>{d.pdf.billTo}</Text>
           <Text style={{ fontFamily: "Helvetica-Bold" }}>{data.customer.name}</Text>
           {data.customer.address ? <Text style={s.muted}>{data.customer.address}</Text> : null}
           {data.customer.phone ? <Text style={s.muted}>{data.customer.phone}</Text> : null}
@@ -79,51 +85,51 @@ export function DocumentPDF({ data }: { data: PdfData }) {
 
         <View style={s.section}>
           <View style={s.th}>
-            <Text style={s.cDesc}>Description</Text>
-            <Text style={s.cQty}>Qty</Text>
-            <Text style={s.cPrice}>Price</Text>
-            <Text style={s.cAmt}>Amount</Text>
+            <Text style={s.cDesc}>{d.pdf.description}</Text>
+            <Text style={s.cQty}>{d.pdf.qty}</Text>
+            <Text style={s.cPrice}>{d.pdf.price}</Text>
+            <Text style={s.cAmt}>{d.pdf.amount}</Text>
           </View>
           {data.items.map((i, idx) => (
             <View style={s.td} key={idx}>
               <Text style={s.cDesc}>{i.description}</Text>
               <Text style={s.cQty}>{i.qty}</Text>
-              <Text style={s.cPrice}>{formatCurrency(i.unit_price)}</Text>
-              <Text style={s.cAmt}>{formatCurrency(i.amount)}</Text>
+              <Text style={s.cPrice}>{formatCurrency(i.unit_price, lang)}</Text>
+              <Text style={s.cAmt}>{formatCurrency(i.amount, lang)}</Text>
             </View>
           ))}
 
           <View style={s.totals}>
             <View style={s.totalRow}>
-              <Text style={s.muted}>Subtotal</Text>
-              <Text>{formatCurrency(data.subtotal)}</Text>
+              <Text style={s.muted}>{d.pdf.subtotal}</Text>
+              <Text>{formatCurrency(data.subtotal, lang)}</Text>
             </View>
             <View style={s.totalRow}>
-              <Text style={s.muted}>Tax</Text>
-              <Text>{formatCurrency(data.tax)}</Text>
+              <Text style={s.muted}>{d.pdf.tax}</Text>
+              <Text>{formatCurrency(data.tax, lang)}</Text>
             </View>
             <View style={s.grand}>
-              <Text>Total</Text>
-              <Text>{formatCurrency(data.total)}</Text>
+              <Text>{d.pdf.total}</Text>
+              <Text>{formatCurrency(data.total, lang)}</Text>
             </View>
           </View>
         </View>
 
         {data.notes ? (
           <View style={s.section}>
-            <Text style={s.label}>Notes</Text>
+            <Text style={s.label}>{d.pdf.notes}</Text>
             <Text>{data.notes}</Text>
           </View>
         ) : null}
 
         {data.signature ? (
           <View style={s.sig}>
-            <Text style={s.label}>Signed by</Text>
+            <Text style={s.label}>{d.pdf.signedBy}</Text>
             {/* @react-pdf Image is a PDF primitive, not an HTML img — no alt prop. */}
             {/* eslint-disable-next-line jsx-a11y/alt-text */}
             <Image style={s.sigImg} src={data.signature.image} />
             <Text style={{ fontFamily: "Helvetica-Bold" }}>{data.signature.name}</Text>
-            <Text style={s.muted}>{formatDate(data.signature.signed_at)}</Text>
+            <Text style={s.muted}>{formatDate(data.signature.signed_at, lang)}</Text>
           </View>
         ) : null}
       </Page>

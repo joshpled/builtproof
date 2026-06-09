@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { cn, formatCurrency } from "@/lib/utils";
 import { searchMaterials } from "@/app/(app)/materials/actions";
-import { MATERIAL_STORE_LABELS, type MaterialStore } from "@/lib/constants";
+import type { MaterialStore } from "@/lib/constants";
+import { useDict } from "@/lib/i18n/client";
 
 export type CatalogHit = {
   name: string;
@@ -32,6 +33,7 @@ export function MaterialCombobox({
   className?: string;
   disabled?: boolean;
 }) {
+  const d = useDict();
   const [open, setOpen] = useState(false);
   const [hits, setHits] = useState<CatalogHit[]>([]);
   const [active, setActive] = useState(-1);
@@ -99,7 +101,7 @@ export function MaterialCombobox({
         aria-controls="material-suggestions"
         aria-autocomplete="list"
         autoComplete="off"
-        placeholder={placeholder ?? "Material name…"}
+        placeholder={placeholder ?? d.priceCompare.materialNamePlaceholder}
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
@@ -140,7 +142,7 @@ export function MaterialCombobox({
                     <span className="font-medium text-ink">{formatCurrency(price)}</span>
                   ) : null}
                   {h.last_store !== "unset" && (
-                    <span className="ml-1">{MATERIAL_STORE_LABELS[h.last_store]}</span>
+                    <span className="ml-1">{d.stores[h.last_store]}</span>
                   )}
                 </span>
               </li>

@@ -6,11 +6,16 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/page-header";
 import { PinNudge } from "@/components/pin-nudge";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { getDict, getLocale } from "@/lib/i18n/server";
+import { t } from "@/lib/i18n/t";
+import type { JobStatus } from "@/lib/constants";
 
 const OPEN = ["lead", "quoted", "scheduled", "in_progress"];
 
 export default async function DashboardPage() {
   const profile = await getProfile();
+  const d = await getDict();
+  const locale = await getLocale();
   const supabase = await createClient();
 
   const [{ data: jobs }, { data: invoices }, { data: payments }, { count: customerCount }, { data: recent }] =
@@ -44,16 +49,20 @@ export default async function DashboardPage() {
   const { data: hasPin } = await supabase.rpc("has_user_pin");
 
   const stats = [
-    { label: "Open jobs", value: String(openJobs), icon: Briefcase, href: "/jobs" },
-    { label: "Outstanding", value: formatCurrency(outstanding), icon: Receipt, href: "/jobs" },
-    { label: "Collected (mo)", value: formatCurrency(collectedThisMonth), icon: DollarSign, href: "/jobs" },
-    { label: "Customers", value: String(customerCount ?? 0), icon: Users, href: "/customers" },
+    { label: d.dashboard.openJobs, value: String(openJobs), icon: Briefcase, href: "/jobs" },
+    { label: d.dashboard.outstanding, value: formatCurrency(outstanding), icon: Receipt, href: "/jobs" },
+    { label: d.dashboard.collectedMo, value: formatCurrency(collectedThisMonth), icon: DollarSign, href: "/jobs" },
+    { label: d.dashboard.customers, value: String(customerCount ?? 0), icon: Users, href: "/customers" },
   ];
 
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader
-        title={`Welcome${profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}`}
+        title={
+          profile?.full_name
+            ? t(d.dashboard.welcomeName, { name: profile.full_name.split(" ")[0] })
+            : d.dashboard.welcome
+        }
         subtitle={profile?.orgs.name}
       />
 
@@ -72,21 +81,21 @@ export default async function DashboardPage() {
       </div>
 
       <div className="mt-4 rounded-[--radius] border border-border bg-surface p-5">
-        <p className="label-industrial">Lifetime collected</p>
+        <p className="label-industrial">{d.dashboard.lifetimeCollected}</p>
         <p className="mt-1 text-3xl font-extrabold tracking-tight text-success">{formatCurrency(collected)}</p>
       </div>
 
       <div className="mt-8">
         <div className="mb-3 flex items-center justify-between">
-          <p className="label-industrial">Recent jobs</p>
+          <p className="label-industrial">{d.dashboard.recentJobs}</p>
           <Link href="/jobs" className="flex items-center gap-1 text-sm text-accent hover:underline">
-            View all <ArrowRight size={14} />
+            {d.dashboard.viewAll} <ArrowRight size={14} />
           </Link>
         </div>
         {!recent?.length ? (
           <div className="rounded-[--radius] border border-dashed border-border p-10 text-center text-muted">
-            No jobs yet.{" "}
-            <Link href="/jobs/new" className="font-semibold text-accent hover:underline">Create your first job</Link>.
+            {d.dashboard.noJobsYet}{" "}
+            <Link href="/jobs/new" className="font-semibold text-accent hover:underline">{d.dashboard.createFirstJob}</Link>.
           </div>
         ) : (
           <div className="divide-y divide-border overflow-hidden rounded-[--radius] border border-border bg-surface">
@@ -96,9 +105,9 @@ export default async function DashboardPage() {
                 <Link key={j.id} href={`/jobs/${j.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-bg">
                   <div>
                     <p className="font-medium">{j.title}</p>
-                    <p className="text-sm text-muted">{customer?.name ?? "—"} · {formatDate(j.created_at)}</p>
+                    <p className="text-sm text-muted">{customer?.name ?? "—"} · {formatDate(j.created_at, locale)}</p>
                   </div>
-                  <Badge tone={j.status}>{j.status}</Badge>
+                  <Badge tone={j.status}>{d.statuses.job[j.status as JobStatus] ?? j.status}</Badge>
                 </Link>
               );
             })}

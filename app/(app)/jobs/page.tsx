@@ -6,8 +6,11 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/page-header";
 import { formatDate } from "@/lib/utils";
 import { JOB_STATUSES } from "@/lib/constants";
+import { getDict, getLocale } from "@/lib/i18n/server";
 
 export default async function JobsPage() {
+  const d = await getDict();
+  const locale = await getLocale();
   const supabase = await createClient();
   const { data: jobs } = await supabase
     .from("jobs")
@@ -20,11 +23,11 @@ export default async function JobsPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader
-        title="Jobs"
-        subtitle="Track every project from lead to paid."
+        title={d.jobs.title}
+        subtitle={d.jobs.subtitle}
         action={
           <Link href="/jobs/new">
-            <Button><Plus size={18} /> New job</Button>
+            <Button><Plus size={18} /> {d.jobs.newJob}</Button>
           </Link>
         }
       />
@@ -33,7 +36,7 @@ export default async function JobsPage() {
       <div className="mb-6 flex flex-wrap gap-2">
         {JOB_STATUSES.map((s) => (
           <span key={s} className="flex items-center gap-2 rounded-[--radius] border border-border bg-surface px-3 py-1.5 text-sm">
-            <Badge tone={s}>{s}</Badge>
+            <Badge tone={s}>{d.statuses.job[s]}</Badge>
             <span className="font-semibold">{counts[s]}</span>
           </span>
         ))}
@@ -41,7 +44,7 @@ export default async function JobsPage() {
 
       {!jobs?.length ? (
         <div className="rounded-[--radius] border border-dashed border-border p-12 text-center text-muted">
-          No jobs yet. Create one to start tracking.
+          {d.jobs.emptyList}
         </div>
       ) : (
         <div className="divide-y divide-border overflow-hidden rounded-[--radius] border border-border bg-surface">
@@ -53,10 +56,10 @@ export default async function JobsPage() {
                   <p className="font-semibold">{j.title}</p>
                   <p className="text-sm text-muted">
                     {customer?.name ?? "—"}
-                    {j.scheduled_date && ` · ${formatDate(j.scheduled_date)}`}
+                    {j.scheduled_date && ` · ${formatDate(j.scheduled_date, locale)}`}
                   </p>
                 </div>
-                <Badge tone={j.status}>{j.status}</Badge>
+                <Badge tone={j.status}>{d.statuses.job[j.status as (typeof JOB_STATUSES)[number]] ?? j.status}</Badge>
               </Link>
             );
           })}

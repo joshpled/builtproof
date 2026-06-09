@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Upload, FileIcon, Download, Trash2, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
+import { useDict } from "@/lib/i18n/client";
 
 type FileRow = {
   id: string;
@@ -31,6 +32,7 @@ export function FilesSection({
   jobId: string;
   initialFiles: FileRow[];
 }) {
+  const d = useDict();
   const supabase = createClient();
   const router = useRouter();
   const [files, setFiles] = useState<FileRow[]>(initialFiles);
@@ -89,12 +91,12 @@ export function FilesSection({
   return (
     <div className="rounded-[--radius] border border-border bg-surface p-5">
       <div className="mb-3 flex items-center justify-between">
-        <p className="label-industrial">Files</p>
+        <p className="label-industrial">{d.files.files}</p>
         <label>
           <input type="file" className="hidden" onChange={onUpload} disabled={busy} />
           <span className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-[--radius] bg-charcoal px-3 text-xs font-semibold text-charcoal-fg hover:bg-steel">
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-            Upload
+            {d.files.upload}
           </span>
         </label>
       </div>
@@ -102,7 +104,7 @@ export function FilesSection({
       {error && <p className="mb-2 text-sm text-danger">{error}</p>}
 
       {!files.length ? (
-        <p className="text-sm text-muted">No files yet. Upload photos, contracts, or signed copies.</p>
+        <p className="text-sm text-muted">{d.files.noFiles}</p>
       ) : (
         <div className="divide-y divide-border">
           {files.map((f) => (

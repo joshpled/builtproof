@@ -2,15 +2,14 @@
 
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import { formatCurrency } from "@/lib/utils";
-import { MATERIAL_STORE_LABELS, type MaterialStore } from "@/lib/constants";
+import type { MaterialStore } from "@/lib/constants";
+import { defaultLocale } from "@/lib/i18n/config";
+import { dictionaries } from "@/lib/i18n/dictionaries";
+import { t } from "@/lib/i18n/t";
 import { lineCost, storeTotal, listSavings } from "@/lib/materials/calc";
 import type { MaterialsPdfData, MaterialsPdfItem } from "@/components/materials-pdf";
 
 const GROUPS: MaterialStore[] = ["home_depot", "lowes", "other", "unset"];
-const GROUP_LABEL: Record<MaterialStore, string> = {
-  ...MATERIAL_STORE_LABELS,
-  unset: "Unassigned",
-};
 
 const s = StyleSheet.create({
   page: { padding: 40, fontSize: 10, color: "#1c1917", fontFamily: "Helvetica" },
@@ -31,6 +30,10 @@ const s = StyleSheet.create({
 });
 
 export function PickupListPDF({ data }: { data: MaterialsPdfData }) {
+  const lang = data.lang ?? defaultLocale;
+  const d = dictionaries[lang];
+  const groupLabel = (store: MaterialStore) =>
+    store === "unset" ? d.stores.unassigned : d.stores[store];
   const savings = listSavings(data.items);
 
   return (
@@ -44,12 +47,12 @@ export function PickupListPDF({ data }: { data: MaterialsPdfData }) {
             <Text style={[s.muted, { marginTop: 4 }]}>{data.orgName}</Text>
           </View>
           <View style={{ alignItems: "flex-end" }}>
-            <Text style={s.docType}>Pickup List</Text>
+            <Text style={s.docType}>{d.materialsPdf.pickupList}</Text>
             <Text style={s.muted}>{data.listName}</Text>
-            {data.zip ? <Text style={s.muted}>ZIP {data.zip}</Text> : null}
+            {data.zip ? <Text style={s.muted}>{d.materialsPdf.zip} {data.zip}</Text> : null}
             {savings > 0 ? (
               <Text style={[s.save, { marginTop: 4 }]}>
-                Saving {formatCurrency(savings)} by store
+                {t(d.materialsPdf.savingByStore, { amount: formatCurrency(savings, lang) })}
               </Text>
             ) : null}
           </View>
@@ -62,9 +65,9 @@ export function PickupListPDF({ data }: { data: MaterialsPdfData }) {
             <View style={s.group} key={store} wrap={false}>
               <View style={s.groupHead}>
                 <Text>
-                  {GROUP_LABEL[store]} ({items.length})
+                  {groupLabel(store)} ({items.length})
                 </Text>
-                <Text>{formatCurrency(storeTotal(data.items, store))}</Text>
+                <Text>{formatCurrency(storeTotal(data.items, store), lang)}</Text>
               </View>
               {items.map((i: MaterialsPdfItem, idx) => (
                 <View style={s.td} key={idx}>
@@ -77,7 +80,7 @@ export function PickupListPDF({ data }: { data: MaterialsPdfData }) {
                     {i.qty}
                     {i.unit ? ` ${i.unit}` : ""}
                   </Text>
-                  <Text style={s.amt}>{formatCurrency(lineCost(i))}</Text>
+                  <Text style={s.amt}>{formatCurrency(lineCost(i), lang)}</Text>
                 </View>
               ))}
             </View>

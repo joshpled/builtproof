@@ -9,7 +9,8 @@ import { PageHeader } from "@/components/page-header";
 import { StatusSelect } from "@/components/status-select";
 import { FilesSection } from "@/components/files-section";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { titleCase, type JobStatus } from "@/lib/constants";
+import type { DocStatus, DocType, JobStatus } from "@/lib/constants";
+import { getDict, getLocale } from "@/lib/i18n/server";
 
 export default async function JobDetailPage({
   params,
@@ -19,6 +20,8 @@ export default async function JobDetailPage({
   const { id } = await params;
   const profile = await getProfile();
   if (!profile) notFound();
+  const d = await getDict();
+  const locale = await getLocale();
   const supabase = await createClient();
 
   const { data: job } = await supabase
@@ -50,7 +53,7 @@ export default async function JobDetailPage({
   return (
     <div className="mx-auto max-w-4xl">
       <Link href="/jobs" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
-        <ArrowLeft size={16} /> Jobs
+        <ArrowLeft size={16} /> {d.jobs.title}
       </Link>
       <PageHeader
         title={job.title}
@@ -61,7 +64,7 @@ export default async function JobDetailPage({
         }
         action={
           <Link href={`/jobs/${id}/edit`}>
-            <Button variant="outline" size="sm"><Pencil size={16} /> Edit</Button>
+            <Button variant="outline" size="sm"><Pencil size={16} /> {d.common.edit}</Button>
           </Link>
         }
       />
@@ -70,22 +73,22 @@ export default async function JobDetailPage({
         {/* Status + details */}
         <div className="space-y-4 md:col-span-1">
           <div className="rounded-[--radius] border border-border bg-surface p-5">
-            <p className="label-industrial mb-2">Status</p>
+            <p className="label-industrial mb-2">{d.jobs.status}</p>
             <StatusSelect jobId={id} status={job.status as JobStatus} />
           </div>
           <div className="rounded-[--radius] border border-border bg-surface p-5 text-sm">
-            <p className="label-industrial mb-2">Details</p>
-            <p className="text-muted">Scheduled</p>
-            <p className="mb-2 font-medium">{formatDate(job.scheduled_date)}</p>
+            <p className="label-industrial mb-2">{d.jobs.details}</p>
+            <p className="text-muted">{d.jobs.scheduled}</p>
+            <p className="mb-2 font-medium">{formatDate(job.scheduled_date, locale)}</p>
             {customer.address && (
               <>
-                <p className="text-muted">Address</p>
+                <p className="text-muted">{d.jobs.address}</p>
                 <p className="mb-2 font-medium">{customer.address}</p>
               </>
             )}
             {job.description && (
               <>
-                <p className="text-muted">Description</p>
+                <p className="text-muted">{d.jobs.description}</p>
                 <p className="font-medium">{job.description}</p>
               </>
             )}
@@ -95,36 +98,36 @@ export default async function JobDetailPage({
         {/* Documents */}
         <div className="md:col-span-2">
           <div className="mb-3 flex items-center justify-between">
-            <p className="label-industrial">Documents</p>
+            <p className="label-industrial">{d.jobs.documents}</p>
             <div className="flex gap-2">
               {(["proposal", "invoice", "receipt"] as const).map((t) => (
                 <Link key={t} href={`/documents/new?job=${id}&type=${t}`}>
-                  <Button size="sm" variant="outline"><Plus size={14} /> {titleCase(t)}</Button>
+                  <Button size="sm" variant="outline"><Plus size={14} /> {d.pdf[t]}</Button>
                 </Link>
               ))}
             </div>
           </div>
           {!documents?.length ? (
             <div className="rounded-[--radius] border border-dashed border-border p-8 text-center text-sm text-muted">
-              No documents yet. Create a proposal, invoice, or receipt.
+              {d.jobs.noDocuments}
             </div>
           ) : (
             <div className="divide-y divide-border overflow-hidden rounded-[--radius] border border-border bg-surface">
-              {documents.map((d) => (
-                <Link key={d.id} href={`/documents/${d.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-bg">
+              {documents.map((doc) => (
+                <Link key={doc.id} href={`/documents/${doc.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-bg">
                   <div className="flex items-center gap-3">
                     <FileText size={18} className="text-muted" />
                     <div>
-                      <p className="font-medium">{titleCase(d.type)} #{d.number}</p>
-                      <p className="text-xs text-muted">{formatDate(d.created_at)}</p>
+                      <p className="font-medium">{d.pdf[doc.type as DocType] ?? doc.type} #{doc.number}</p>
+                      <p className="text-xs text-muted">{formatDate(doc.created_at, locale)}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    {d.signed_at && (
-                      <ShieldCheck size={16} className="text-success" aria-label="Signed" />
+                    {doc.signed_at && (
+                      <ShieldCheck size={16} className="text-success" aria-label={d.jobs.signed} />
                     )}
-                    <span className="font-semibold">{formatCurrency(d.total)}</span>
-                    <Badge tone={d.status}>{d.status}</Badge>
+                    <span className="font-semibold">{formatCurrency(doc.total)}</span>
+                    <Badge tone={doc.status}>{d.statuses.doc[doc.status as DocStatus] ?? doc.status}</Badge>
                   </div>
                 </Link>
               ))}

@@ -14,7 +14,10 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { titleCase, type DocStatus } from "@/lib/constants";
+import type { DocStatus, DocType } from "@/lib/constants";
+import { isLocale } from "@/lib/i18n/config";
+import { getDict, getLocale } from "@/lib/i18n/server";
+import { plural, t } from "@/lib/i18n/t";
 
 export default async function DocumentDetailPage({
   params,
@@ -24,6 +27,8 @@ export default async function DocumentDetailPage({
   const { id } = await params;
   const profile = await getProfile();
   if (!profile) notFound();
+  const d = await getDict();
+  const locale = await getLocale();
   const supabase = await createClient();
 
   const { data: doc } = await supabase
@@ -85,9 +90,16 @@ export default async function DocumentDetailPage({
         <ArrowLeft size={16} /> {job.title}
       </Link>
       <PageHeader
-        title={`${titleCase(doc.type)} #${doc.number}`}
-        subtitle={`For ${job.customers.name} · ${formatDate(doc.issued_date)}`}
-        action={<Badge tone={doc.status as DocStatus}>{doc.status}</Badge>}
+        title={`${d.pdf[doc.type as DocType] ?? doc.type} #${doc.number}`}
+        subtitle={t(d.documents.forSubtitle, {
+          name: job.customers.name,
+          date: formatDate(doc.issued_date, locale),
+        })}
+        action={
+          <Badge tone={doc.status as DocStatus}>
+            {d.statuses.doc[doc.status as DocStatus] ?? doc.status}
+          </Badge>
+        }
       />
 
       <div className="mb-6">
@@ -96,6 +108,7 @@ export default async function DocumentDetailPage({
           signedAt={doc.signed_at}
           signerName={signature?.signer_name ?? null}
           signerMethod={signature?.method ?? null}
+          docLang={isLocale(doc.lang) ? doc.lang : "en"}
         />
       </div>
 
@@ -104,6 +117,7 @@ export default async function DocumentDetailPage({
         type={doc.type}
         number={doc.number}
         issuedDate={doc.issued_date}
+        initialLang={isLocale(doc.lang) ? doc.lang : "en"}
         locked={!!doc.signed_at}
         signature={
           signature
@@ -148,16 +162,19 @@ export default async function DocumentDetailPage({
                 <ListChecks size={18} />
               </span>
               <div>
-                <p className="font-semibold">Materials list</p>
+                <p className="font-semibold">{d.documents.materialsList}</p>
                 <p className="text-sm text-muted">
-                  {materialCount} item{materialCount === 1 ? "" : "s"} ·{" "}
-                  {formatCurrency(materialTotal)} · bills as one line
+                  {plural(materialCount, {
+                    one: d.documents.itemCountOne,
+                    other: d.documents.itemCountOther,
+                  })}{" "}
+                  · {formatCurrency(materialTotal)} · {d.documents.billsAsOneLineShort}
                 </p>
               </div>
             </div>
             <Link href={`/materials/${materialList.id}`}>
               <Button size="sm">
-                <ListChecks size={16} /> Open list
+                <ListChecks size={16} /> {d.documents.openList}
               </Button>
             </Link>
           </div>
@@ -171,15 +188,12 @@ export default async function DocumentDetailPage({
                 <ListChecks size={18} />
               </span>
               <div>
-                <p className="font-semibold">Lots of materials? Build a list</p>
-                <p className="text-sm text-muted">
-                  Add many items and compare store prices in one place — they bill here as a
-                  single &ldquo;Materials&rdquo; line.
-                </p>
+                <p className="font-semibold">{d.documents.buildListTitle}</p>
+                <p className="text-sm text-muted">{d.documents.buildListBody}</p>
               </div>
             </div>
             <Button type="submit" size="sm">
-              <Plus size={16} /> Add materials list
+              <Plus size={16} /> {d.documents.addMaterialsList}
             </Button>
           </form>
         )
@@ -187,12 +201,16 @@ export default async function DocumentDetailPage({
         materialList && (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-border bg-surface p-5">
             <p className="text-sm text-muted">
-              Materials list · {materialCount} item{materialCount === 1 ? "" : "s"} ·{" "}
-              {formatCurrency(materialTotal)}
+              {d.documents.materialsList} ·{" "}
+              {plural(materialCount, {
+                one: d.documents.itemCountOne,
+                other: d.documents.itemCountOther,
+              })}{" "}
+              · {formatCurrency(materialTotal)}
             </p>
             <Link href={`/materials/${materialList.id}`}>
               <Button variant="outline" size="sm">
-                <ListChecks size={16} /> View list
+                <ListChecks size={16} /> {d.documents.viewList}
               </Button>
             </Link>
           </div>
@@ -202,9 +220,9 @@ export default async function DocumentDetailPage({
       {/* Payments — only meaningful for invoices/receipts, but allowed for all */}
       <div className="mt-6 rounded-[--radius] border border-border bg-surface p-5">
         <div className="flex items-center justify-between">
-          <p className="label-industrial">Payments</p>
+          <p className="label-industrial">{d.documents.payments}</p>
           <div className="text-right text-sm">
-            <span className="text-muted">Balance: </span>
+            <span className="text-muted">{d.documents.balance} </span>
             <span className={balance <= 0 ? "font-bold text-success" : "font-bold"}>
               {formatCurrency(Math.max(balance, 0))}
             </span>
@@ -216,44 +234,44 @@ export default async function DocumentDetailPage({
             {payments.map((p) => (
               <div key={p.id} className="flex items-center justify-between py-2 text-sm">
                 <span className="flex items-center gap-2">
-                  <Badge tone={p.method === "cash" ? "completed" : "sent"}>{p.method}</Badge>
-                  {formatDate(p.paid_at)}
+                  <Badge tone={p.method === "cash" ? "completed" : "sent"}>
+                    {p.method === "cash" ? d.documents.cash : d.documents.card}
+                  </Badge>
+                  {formatDate(p.paid_at, locale)}
                 </span>
                 <span className="font-medium">{formatCurrency(p.amount)}</span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="mt-2 text-sm text-muted">No payments recorded.</p>
+          <p className="mt-2 text-sm text-muted">{d.documents.noPayments}</p>
         )}
 
         {balance > 0 && (
           <form action={recordPayment} className="mt-4 flex flex-wrap items-end gap-3 border-t border-border pt-4">
             <input type="hidden" name="document_id" value={id} />
             <div>
-              <Label htmlFor="amount">Amount ($)</Label>
+              <Label htmlFor="amount">{d.documents.amountDollars}</Label>
               <Input id="amount" name="amount" type="number" step="0.01" min="0" defaultValue={(balance / 100).toFixed(2)} className="w-32" required />
             </div>
             <div>
-              <Label htmlFor="method">Method</Label>
+              <Label htmlFor="method">{d.documents.method}</Label>
               <Select id="method" name="method" className="w-32" defaultValue="cash">
-                <option value="cash">Cash</option>
-                <option value="card">Card</option>
+                <option value="cash">{d.documents.cash}</option>
+                <option value="card">{d.documents.card}</option>
               </Select>
             </div>
-            <Button type="submit">Record payment</Button>
+            <Button type="submit">{d.documents.recordPayment}</Button>
           </form>
         )}
-        <p className="mt-3 text-xs text-muted">
-          Online card payments (Stripe) arrive in a later release. For now, log cash or card paid directly to you.
-        </p>
+        <p className="mt-3 text-xs text-muted">{d.documents.stripeNote}</p>
       </div>
 
       {/* Danger — signed documents are permanent legal records */}
       {!doc.signed_at && (
         <form action={removeDoc} className="mt-6">
           <Button type="submit" variant="ghost" size="sm" className="text-danger">
-            <Trash2 size={16} /> Delete document
+            <Trash2 size={16} /> {d.documents.deleteDocument}
           </Button>
         </form>
       )}

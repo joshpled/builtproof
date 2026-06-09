@@ -5,7 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { isUnlocked, isFullAuthValid } from "@/lib/pin-lock";
 import { signOut } from "@/app/auth/actions";
 import { AppNav } from "@/components/app-nav";
+import { LanguageToggle } from "@/components/language-toggle";
 import { UnlockKeepalive } from "@/components/unlock-keepalive";
+import { getDict } from "@/lib/i18n/server";
 
 export default async function AppLayout({
   children,
@@ -14,6 +16,7 @@ export default async function AppLayout({
 }) {
   const profile = await getProfile();
   if (!profile) redirect("/login");
+  const d = await getDict();
 
   // 7-day full-relogin backstop (Supabase session time-box is Pro-only, so enforce here).
   if (!(await isFullAuthValid(profile.id))) redirect("/auth/reauth");
@@ -48,13 +51,16 @@ export default async function AppLayout({
           <AppNav />
         </nav>
         <div className="mt-4 border-t border-steel/40 pt-4">
+          <div className="mb-3 px-2 text-charcoal-fg">
+            <LanguageToggle />
+          </div>
           <p className="px-2 text-sm font-semibold text-charcoal-fg">
             {profile.orgs.name}
           </p>
           <p className="px-2 text-sm text-charcoal-fg/50">{profile.full_name}</p>
           <form action={signOut}>
             <button className="mt-2 flex w-full items-center gap-2 rounded-[--radius] px-2 py-1.5 text-base text-charcoal-fg/70 hover:bg-steel hover:text-charcoal-fg">
-              <LogOut size={16} /> Sign out
+              <LogOut size={16} /> {d.common.signOut}
             </button>
           </form>
         </div>
@@ -67,11 +73,14 @@ export default async function AppLayout({
             <Wrench size={18} className="text-accent" />
             <span className="font-extrabold">Builtproof</span>
           </span>
-          <form action={signOut}>
-            <button className="text-charcoal-fg/70">
-              <LogOut size={18} />
-            </button>
-          </form>
+          <div className="flex items-center gap-3 text-charcoal-fg">
+            <LanguageToggle />
+            <form action={signOut}>
+              <button className="text-charcoal-fg/70" aria-label={d.common.signOut}>
+                <LogOut size={18} />
+              </button>
+            </form>
+          </div>
         </header>
 
         {/* Mobile bottom nav — shrink-0 so it never compresses; safe-area pad

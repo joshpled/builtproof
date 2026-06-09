@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { homeDepotUrl, lowesUrl, STORE_BRAND } from "@/lib/materials/links";
 import { type MaterialStore } from "@/lib/constants";
+import { useDict } from "@/lib/i18n/client";
+import { t } from "@/lib/i18n/t";
 
 type Props = {
   name: string;
@@ -30,6 +32,7 @@ const parse = (s: string) =>
 // Manual price entry + one-click deep links to each store. The app highlights
 // the cheaper store and lets the user pick which one to buy from.
 export function MaterialPriceCompare(p: Props) {
+  const d = useDict();
   const links = {
     home_depot: homeDepotUrl(p.name, p.model, p.hdStoreId),
     lowes: lowesUrl(p.name, p.model, p.lowesStoreId),
@@ -79,8 +82,8 @@ export function MaterialPriceCompare(p: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-muted hover:text-ink"
-                  aria-label={`View on ${brand.label}`}
-                  title={`View on ${brand.label}`}
+                  aria-label={t(d.priceCompare.viewOn, { store: brand.label })}
+                  title={t(d.priceCompare.viewOn, { store: brand.label })}
                 >
                   <ExternalLink size={14} />
                 </a>
@@ -113,7 +116,11 @@ export function MaterialPriceCompare(p: Props) {
                     : "bg-bg text-muted hover:text-ink"
                 )}
               >
-                {chosen ? "Picked" : isCheaper ? "Pick · cheaper" : "Pick"}
+                {chosen
+                  ? d.priceCompare.picked
+                  : isCheaper
+                    ? d.priceCompare.pickCheaper
+                    : d.priceCompare.pick}
               </button>
             </div>
           );
@@ -127,7 +134,7 @@ export function MaterialPriceCompare(p: Props) {
           disabled={p.disabled || !p.name.trim()}
           className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline disabled:opacity-40"
         >
-          <ExternalLink size={12} /> Open both
+          <ExternalLink size={12} /> {d.priceCompare.openBoth}
         </button>
         <label className="flex items-center gap-1.5 text-xs text-muted">
           <input
@@ -136,7 +143,7 @@ export function MaterialPriceCompare(p: Props) {
             disabled={p.disabled}
             onChange={(e) => p.onStore(e.target.checked ? "other" : "unset")}
           />
-          Other source
+          {d.priceCompare.otherSource}
         </label>
         {p.store === "other" && (
           <div className="flex items-center gap-1">
@@ -158,12 +165,10 @@ export function MaterialPriceCompare(p: Props) {
 
       {p.zip ? (
         <p className="text-[10px] text-muted">
-          Prices for ZIP {p.zip} — set your store once on each site so it sticks.
+          {t(d.priceCompare.pricesForZip, { zip: p.zip })}
         </p>
       ) : (
-        <p className="text-[10px] text-muted">
-          Tip: add your ZIP + stores in Settings for local pricing.
-        </p>
+        <p className="text-[10px] text-muted">{d.priceCompare.zipTip}</p>
       )}
     </div>
   );

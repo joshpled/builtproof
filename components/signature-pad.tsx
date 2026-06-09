@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Eraser } from "lucide-react";
+import { useDict } from "@/lib/i18n/client";
 
 /**
  * Touch + mouse signature canvas. Calls onChange with a PNG data URL while
@@ -15,6 +16,7 @@ export function SignaturePad({
   onChange: (dataUrl: string | null) => void;
   height?: number;
 }) {
+  const d = useDict();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const dirty = useRef(false);
@@ -95,7 +97,7 @@ export function SignaturePad({
         />
         {empty && (
           <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted">
-            Sign here
+            {d.sign.signHere}
           </span>
         )}
         <div className="pointer-events-none absolute bottom-2 left-3 right-3 border-b border-dashed border-border" />
@@ -105,7 +107,7 @@ export function SignaturePad({
         onClick={clear}
         className="mt-2 inline-flex items-center gap-1 text-xs text-muted hover:text-ink"
       >
-        <Eraser size={14} /> Clear
+        <Eraser size={14} /> {d.sign.clear}
       </button>
     </div>
   );

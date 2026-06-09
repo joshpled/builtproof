@@ -11,9 +11,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { formatCurrency } from "@/lib/utils";
-import { DOC_STATUSES, titleCase, type DocStatus } from "@/lib/constants";
-import { saveDocument } from "@/app/(app)/documents/actions";
+import { DOC_STATUSES, type DocStatus } from "@/lib/constants";
+import type { Locale } from "@/lib/i18n/config";
+import { useDict } from "@/lib/i18n/client";
+import { saveDocument, setDocumentLang } from "@/app/(app)/documents/actions";
 import { DocumentPDF, type PdfData } from "@/components/document-pdf";
+import { LangPicker } from "@/components/lang-picker";
 
 type Row = { description: string; qty: number; unitPrice: number }; // unitPrice in dollars
 
@@ -30,6 +33,7 @@ export function DocumentEditor({
   locked = false,
   signature = null,
   materialsLine = null,
+  initialLang = "en",
 }: {
   docId: string;
   type: string;
@@ -48,7 +52,10 @@ export function DocumentEditor({
   signature?: { name: string; signed_at: string | null; image: string } | null;
   // Read-only "Materials" line rolled up from a materials list (amount in cents).
   materialsLine?: { description: string; amount: number; listId: string } | null;
+  // Language the customer-facing PDF / signing page renders in.
+  initialLang?: Locale;
 }) {
+  const d = useDict();
   const [rows, setRows] = useState<Row[]>(
     initial.items.length
       ? initial.items.map((i) => ({ description: i.description, qty: i.qty, unitPrice: i.unit_price / 100 }))
@@ -58,6 +65,13 @@ export function DocumentEditor({
   const [notes, setNotes] = useState(initial.notes ?? "");
   const [dueDate, setDueDate] = useState(initial.due_date ?? "");
   const [status, setStatus] = useState<DocStatus>(initial.status);
+  const [docLang, setDocLang] = useState<Locale>(initialLang);
+
+  // Presentation-only, so switching stays allowed even when the doc is locked.
+  function changeDocLang(next: Locale) {
+    setDocLang(next);
+    void setDocumentLang(docId, next);
+  }
 
   const { status: saveState, schedule, saveNow } = useAutosave(
     () => ({
@@ -101,6 +115,7 @@ export function DocumentEditor({
     const { pdf } = await import("@react-pdf/renderer");
     const data: PdfData = {
       type,
+      lang: docLang,
       number,
       issued_date: issuedDate,
       due_date: dueDate || null,
@@ -146,19 +161,19 @@ export function DocumentEditor({
       <fieldset disabled={locked} className="m-0 space-y-6 border-0 p-0 disabled:opacity-60">
       {/* Line items */}
       <div className="rounded-[--radius] border border-border bg-surface p-5">
-        <p className="label-industrial mb-3">Line items</p>
+        <p className="label-industrial mb-3">{d.documents.lineItems}</p>
         <div className="space-y-2">
           <div className="hidden grid-cols-12 gap-2 text-xs font-semibold uppercase tracking-wide text-muted sm:grid">
-            <span className="col-span-6">Description</span>
-            <span className="col-span-2 text-right">Qty</span>
-            <span className="col-span-2 text-right">Price</span>
-            <span className="col-span-2 text-right">Amount</span>
+            <span className="col-span-6">{d.pdf.description}</span>
+            <span className="col-span-2 text-right">{d.pdf.qty}</span>
+            <span className="col-span-2 text-right">{d.pdf.price}</span>
+            <span className="col-span-2 text-right">{d.pdf.amount}</span>
           </div>
           {rows.map((r, idx) => (
             <div key={idx} className="grid grid-cols-12 items-center gap-2">
               <Input
                 className="col-span-12 sm:col-span-6"
-                placeholder="Labor, materials…"
+                placeholder={d.documents.descriptionPlaceholder}
                 value={r.description}
                 onChange={(e) => setRow(idx, { description: e.target.value })}
               />
@@ -185,7 +200,7 @@ export function DocumentEditor({
                 type="button"
                 onClick={() => removeRow(idx)}
                 className="col-span-1 text-muted hover:text-danger"
-                aria-label="Remove row"
+                aria-label={d.documents.removeRow}
               >
                 <Trash2 size={16} />
               </button>
@@ -199,7 +214,7 @@ export function DocumentEditor({
                   href={`/materials/${materialsLine.listId}`}
                   className="ml-2 inline-flex items-center gap-0.5 text-xs text-accent hover:underline"
                 >
-                  <ListChecks size={12} /> from list
+                  <ListChecks size={12} /> {d.documents.fromList}
                 </Link>
               </div>
               <div className="col-span-4 text-right text-sm sm:col-span-2">1</div>
@@ -214,17 +229,17 @@ export function DocumentEditor({
           )}
         </div>
         <Button type="button" variant="ghost" size="sm" className="mt-3" onClick={addRow}>
-          <Plus size={16} /> Add line
+          <Plus size={16} /> {d.documents.addLine}
         </Button>
 
         {/* Totals */}
         <div className="mt-4 ml-auto w-full max-w-xs space-y-2 border-t border-border pt-4">
           <div className="flex justify-between text-sm">
-            <span className="text-muted">Subtotal</span>
+            <span className="text-muted">{d.documents.subtotal}</span>
             <span>{formatCurrency(subtotal)}</span>
           </div>
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted">Tax ($)</span>
+            <span className="text-muted">{d.documents.taxDollars}</span>
             <Input
               type="number"
               min={0}
@@ -235,7 +250,7 @@ export function DocumentEditor({
             />
           </div>
           <div className="flex justify-between border-t border-border pt-2 text-base font-bold">
-            <span>Total</span>
+            <span>{d.documents.total}</span>
             <span>{formatCurrency(total)}</span>
           </div>
         </div>
@@ -244,19 +259,19 @@ export function DocumentEditor({
       {/* Meta */}
       <div className="grid gap-4 rounded-[--radius] border border-border bg-surface p-5 sm:grid-cols-2">
         <div>
-          <Label htmlFor="status">Status</Label>
+          <Label htmlFor="status">{d.documents.status}</Label>
           <Select id="status" value={status} onChange={(e) => { setStatus(e.target.value as DocStatus); setSaved(false); }}>
             {DOC_STATUSES.map((s) => (
-              <option key={s} value={s}>{titleCase(s)}</option>
+              <option key={s} value={s}>{d.statuses.doc[s]}</option>
             ))}
           </Select>
         </div>
         <div>
-          <Label htmlFor="due">Due date</Label>
+          <Label htmlFor="due">{d.documents.dueDate}</Label>
           <Input id="due" type="date" value={dueDate} onChange={(e) => { setDueDate(e.target.value); setSaved(false); }} />
         </div>
         <div className="sm:col-span-2">
-          <Label htmlFor="notes">Notes</Label>
+          <Label htmlFor="notes">{d.documents.notes}</Label>
           <Textarea id="notes" rows={3} value={notes} onChange={(e) => { setNotes(e.target.value); setSaved(false); }} />
         </div>
       </div>
@@ -267,14 +282,23 @@ export function DocumentEditor({
         {!locked && (
           <>
             <Button type="button" onClick={saveNow} disabled={saveState === "saving"}>
-              <Save size={16} /> Save
+              <Save size={16} /> {d.common.save}
             </Button>
             <SaveStatusBadge status={saveState} onRetry={saveNow} />
           </>
         )}
         <Button type="button" variant="dark" onClick={download}>
-          <Download size={16} /> Download {locked ? "signed PDF" : "PDF"}
+          <Download size={16} />{" "}
+          {locked ? d.documents.downloadSignedPdf : d.documents.downloadPdf}
         </Button>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted">{d.documents.documentLanguage}</span>
+          <LangPicker
+            value={docLang}
+            onChange={changeDocLang}
+            label={d.documents.documentLanguage}
+          />
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,10 @@
 import { Wrench, FileWarning, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { titleCase } from "@/lib/constants";
+import type { DocType } from "@/lib/constants";
+import { defaultLocale, isLocale, type Locale } from "@/lib/i18n/config";
+import { getDictFor } from "@/lib/i18n/server";
+import { t } from "@/lib/i18n/t";
 import { SignForm } from "./sign-form";
 import type { PdfData } from "@/components/document-pdf";
 
@@ -35,7 +38,30 @@ function Notice({ icon, title, body }: { icon: React.ReactNode; title: string; b
   );
 }
 
-type DocJson = PdfData & { id: string; status: string; already_signed: boolean };
+// Error states render before we can know the document's language, so show both.
+function BilingualNotice({
+  icon,
+  pick,
+}: {
+  icon: React.ReactNode;
+  pick: (d: ReturnType<typeof getDictFor>) => { title: string; body: string };
+}) {
+  const en = pick(getDictFor("en"));
+  const es = pick(getDictFor("es"));
+  return (
+    <div className="space-y-4">
+      <Notice icon={icon} title={en.title} body={en.body} />
+      <Notice icon={icon} title={es.title} body={es.body} />
+    </div>
+  );
+}
+
+type DocJson = PdfData & {
+  id: string;
+  status: string;
+  already_signed: boolean;
+  lang: string;
+};
 
 export default async function SignPage({
   params,
@@ -47,7 +73,10 @@ export default async function SignPage({
   if (!UUID.test(token)) {
     return (
       <Shell>
-        <Notice icon={<FileWarning size={22} />} title="Invalid signing link" body="This link doesn't look right. Ask the sender for a new one." />
+        <BilingualNotice
+          icon={<FileWarning size={22} />}
+          pick={(d) => ({ title: d.sign.invalidLink, body: d.sign.invalidLinkBody })}
+        />
       </Shell>
     );
   }
@@ -58,23 +87,34 @@ export default async function SignPage({
   if (!data) {
     return (
       <Shell>
-        <Notice icon={<FileWarning size={22} />} title="Document not found" body="This signing link is invalid or has expired." />
+        <BilingualNotice
+          icon={<FileWarning size={22} />}
+          pick={(d) => ({ title: d.sign.notFound, body: d.sign.notFoundBody })}
+        />
       </Shell>
     );
   }
 
   const doc = data as DocJson;
+  // The page renders in the language the sender chose for this document.
+  const lang: Locale = isLocale(doc.lang) ? doc.lang : defaultLocale;
+  const d = getDictFor(lang);
 
   if (doc.already_signed) {
     return (
       <Shell>
-        <Notice icon={<ShieldCheck size={22} className="text-success" />} title="Already signed" body="This document has already been signed. Thank you!" />
+        <Notice
+          icon={<ShieldCheck size={22} className="text-success" />}
+          title={d.sign.alreadySigned}
+          body={d.sign.alreadySignedBody}
+        />
       </Shell>
     );
   }
 
   const pdf: PdfData = {
     type: doc.type,
+    lang,
     number: doc.number,
     issued_date: doc.issued_date,
     due_date: doc.due_date,
@@ -91,41 +131,44 @@ export default async function SignPage({
     <Shell>
       <p className="label-industrial">{doc.org.name}</p>
       <h1 className="text-2xl font-bold tracking-tight">
-        {titleCase(doc.type)} #{doc.number}
+        {d.pdf[doc.type as DocType] ?? doc.type} #{doc.number}
       </h1>
       <p className="mt-1 text-sm text-muted">
-        For {doc.customer.name} · {formatDate(doc.issued_date)}
+        {t(d.sign.forLine, {
+          name: doc.customer.name,
+          date: formatDate(doc.issued_date, lang),
+        })}
       </p>
 
       {/* Read-only summary */}
       <div className="mt-6 overflow-hidden rounded-[--radius] border border-border bg-surface">
         <div className="border-b border-border px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted">
           <div className="flex justify-between">
-            <span>Description</span>
-            <span>Amount</span>
+            <span>{d.pdf.description}</span>
+            <span>{d.pdf.amount}</span>
           </div>
         </div>
         {doc.items.map((i, idx) => (
           <div key={idx} className="flex justify-between border-b border-border px-4 py-3 text-sm">
             <span>{i.description} <span className="text-muted">× {i.qty}</span></span>
-            <span className="font-medium">{formatCurrency(i.amount)}</span>
+            <span className="font-medium">{formatCurrency(i.amount, lang)}</span>
           </div>
         ))}
         <div className="space-y-1 px-4 py-3 text-sm">
-          <div className="flex justify-between text-muted"><span>Subtotal</span><span>{formatCurrency(doc.subtotal)}</span></div>
-          <div className="flex justify-between text-muted"><span>Tax</span><span>{formatCurrency(doc.tax)}</span></div>
-          <div className="flex justify-between border-t border-border pt-2 text-base font-bold"><span>Total</span><span>{formatCurrency(doc.total)}</span></div>
+          <div className="flex justify-between text-muted"><span>{d.pdf.subtotal}</span><span>{formatCurrency(doc.subtotal, lang)}</span></div>
+          <div className="flex justify-between text-muted"><span>{d.pdf.tax}</span><span>{formatCurrency(doc.tax, lang)}</span></div>
+          <div className="flex justify-between border-t border-border pt-2 text-base font-bold"><span>{d.pdf.total}</span><span>{formatCurrency(doc.total, lang)}</span></div>
         </div>
       </div>
 
       {doc.notes && (
         <div className="mt-4 rounded-[--radius] border border-border bg-surface p-4 text-sm">
-          <p className="label-industrial mb-1">Notes</p>
+          <p className="label-industrial mb-1">{d.pdf.notes}</p>
           {doc.notes}
         </div>
       )}
 
-      <SignForm token={token} pdf={pdf} />
+      <SignForm token={token} pdf={pdf} lang={lang} />
     </Shell>
   );
 }
