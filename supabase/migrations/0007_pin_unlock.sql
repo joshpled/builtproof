@@ -46,6 +46,8 @@ returns json language plpgsql security definer set search_path = public as $$
 declare
   r user_pins%rowtype;
   max_attempts int := 5;
+  new_attempts int;
+  new_lock timestamptz;
 begin
   if auth.uid() is null then raise exception 'not authenticated'; end if;
   select * into r from user_pins where user_id = auth.uid();
@@ -69,14 +71,16 @@ begin
     return json_build_object('ok', true);
   end if;
 
-  update user_pins
-    set failed_attempts = failed_attempts + 1,
-        locked_until = case when failed_attempts + 1 >= max_attempts
-                            then now() + interval '15 minutes' else null end
-    where user_id = auth.uid();
-  return json_build_object(
-    'ok', false,
-    'attempts_left', greatest(0, max_attempts - (r.failed_attempts + 1)));
+  -- Wrong PIN: increment, and lock on the attempt that exhausts the limit
+  -- (so the user never sees a dangling "0 tries left" before the lock).
+  new_attempts := r.failed_attempts + 1;
+  new_lock := case when new_attempts >= max_attempts then now() + interval '15 minutes' else null end;
+  update user_pins set failed_attempts = new_attempts, locked_until = new_lock where user_id = auth.uid();
+
+  if new_lock is not null then
+    return json_build_object('ok', false, 'locked_until', new_lock);
+  end if;
+  return json_build_object('ok', false, 'attempts_left', max_attempts - new_attempts);
 end $$;
 
 -- ---------- Does the caller have a PIN set? ----------
