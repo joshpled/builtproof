@@ -61,7 +61,6 @@ export function PinSettings({ hasPin }: { hasPin: boolean }) {
               value={pin}
               onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
               placeholder="••••"
-              className="text-[16px]"
             />
           </div>
           <div>
@@ -75,7 +74,6 @@ export function PinSettings({ hasPin }: { hasPin: boolean }) {
               value={confirm}
               onChange={(e) => setConfirm(e.target.value.replace(/\D/g, ""))}
               placeholder="••••"
-              className="text-[16px]"
             />
           </div>
         </div>
