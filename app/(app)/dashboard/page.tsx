@@ -10,43 +10,35 @@ import { getDict, getLocale } from "@/lib/i18n/server";
 import { t } from "@/lib/i18n/t";
 import type { JobStatus } from "@/lib/constants";
 
-const OPEN = ["lead", "quoted", "scheduled", "in_progress"];
-
 export default async function DashboardPage() {
   const profile = await getProfile();
   const d = await getDict();
   const locale = await getLocale();
   const supabase = await createClient();
 
-  const [{ data: jobs }, { data: invoices }, { data: payments }, { count: customerCount }, { data: recent }] =
-    await Promise.all([
-      supabase.from("jobs").select("status"),
-      supabase.from("documents").select("total, status").eq("type", "invoice"),
-      supabase.from("payments").select("amount, paid_at"),
-      supabase.from("customers").select("*", { count: "exact", head: true }),
-      supabase
-        .from("jobs")
-        .select("id, title, status, created_at, customers(name)")
-        .order("created_at", { ascending: false })
-        .limit(6),
-    ]);
+  // Aggregates computed in SQL (one round-trip), recent-jobs list fetched alongside.
+  const [{ data: statsData }, { data: recent }, { data: hasPin }] = await Promise.all([
+    supabase.rpc("dashboard_stats"),
+    supabase
+      .from("jobs")
+      .select("id, title, status, created_at, customers(name)")
+      .order("created_at", { ascending: false })
+      .limit(6),
+    supabase.rpc("has_user_pin"),
+  ]);
 
-  const openJobs = (jobs ?? []).filter((j) => OPEN.includes(j.status)).length;
-  const collected = (payments ?? []).reduce((s, p) => s + p.amount, 0);
-  const outstanding = (invoices ?? [])
-    .filter((i) => i.status !== "paid" && i.status !== "void")
-    .reduce((s, i) => s + i.total, 0);
-
-  const now = new Date();
-  const collectedThisMonth = (payments ?? [])
-    .filter((p) => {
-      if (!p.paid_at) return false;
-      const d = new Date(p.paid_at);
-      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-    })
-    .reduce((s, p) => s + p.amount, 0);
-
-  const { data: hasPin } = await supabase.rpc("has_user_pin");
+  const s = (statsData ?? {}) as {
+    open_jobs?: number;
+    outstanding?: number;
+    collected_lifetime?: number;
+    collected_month?: number;
+    customer_count?: number;
+  };
+  const openJobs = s.open_jobs ?? 0;
+  const collected = s.collected_lifetime ?? 0;
+  const outstanding = s.outstanding ?? 0;
+  const collectedThisMonth = s.collected_month ?? 0;
+  const customerCount = s.customer_count ?? 0;
 
   const stats = [
     { label: d.dashboard.openJobs, value: String(openJobs), icon: Briefcase, href: "/jobs" },

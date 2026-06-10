@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { siteOrigin } from "@/lib/site-url";
 import { syncLocaleFromProfile } from "@/lib/i18n/sync";
 import {
   setUnlockCookie,
@@ -13,18 +13,6 @@ import {
 } from "@/lib/pin-lock";
 
 export type FormState = { error?: string; ok?: string } | null;
-
-// The deployment's own origin, derived from the request — so OAuth/email links
-// come back to THIS environment (localhost, Vercel preview, or prod) instead of a
-// static NEXT_PUBLIC_SITE_URL that's wrong on preview deployments.
-async function siteOrigin(): Promise<string> {
-  const h = await headers();
-  const origin = h.get("origin");
-  if (origin) return origin;
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  if (host) return `${h.get("x-forwarded-proto") ?? "https"}://${host}`;
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-}
 
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
   const email = String(formData.get("email"));

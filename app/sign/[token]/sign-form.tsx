@@ -10,7 +10,7 @@ import { DocumentPDF, type PdfData } from "@/components/document-pdf";
 import type { DocType } from "@/lib/constants";
 import { defaultLocale, type Locale } from "@/lib/i18n/config";
 import { dictionaries } from "@/lib/i18n/dictionaries";
-import { t } from "@/lib/i18n/t";
+import { errMsg, t } from "@/lib/i18n/t";
 import { submitRemoteSignature } from "./actions";
 
 export function SignForm({
@@ -35,7 +35,7 @@ export function SignForm({
     setError(null);
     startTransition(async () => {
       const res = await submitRemoteSignature(token, name.trim(), email.trim(), image ?? "");
-      if (res?.error) setError(res.error);
+      if ("error" in res) setError(errMsg(d.errors, res.error));
       else setSigned(true);
     });
   }

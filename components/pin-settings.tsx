@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDict } from "@/lib/i18n/client";
+import { errMsg } from "@/lib/i18n/t";
 
 export function PinSettings({ hasPin }: { hasPin: boolean }) {
   const d = useDict();
@@ -32,7 +33,7 @@ export function PinSettings({ hasPin }: { hasPin: boolean }) {
     setBusy(true);
     const res = await setPinAction(pin);
     setBusy(false);
-    if (res.error) return setError(res.error);
+    if (res.error) return setError(errMsg(d.errors, res.error));
     reset();
     router.refresh();
   }
