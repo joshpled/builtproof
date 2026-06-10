@@ -2,7 +2,8 @@
 
 import { useTransition } from "react";
 import { Select } from "@/components/ui/select";
-import { JOB_STATUSES, titleCase, type JobStatus } from "@/lib/constants";
+import { JOB_STATUSES, type JobStatus } from "@/lib/constants";
+import { useDict } from "@/lib/i18n/client";
 import { updateJobStatus } from "@/app/(app)/jobs/actions";
 
 export function StatusSelect({
@@ -12,6 +13,7 @@ export function StatusSelect({
   jobId: string;
   status: JobStatus;
 }) {
+  const d = useDict();
   const [pending, startTransition] = useTransition();
 
   return (
@@ -25,7 +27,7 @@ export function StatusSelect({
       }}
     >
       {JOB_STATUSES.map((s) => (
-        <option key={s} value={s}>{titleCase(s)}</option>
+        <option key={s} value={s}>{d.statuses.job[s]}</option>
       ))}
     </Select>
   );

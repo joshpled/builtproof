@@ -5,7 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
 import { MaterialListEditor } from "@/components/material-list-editor";
 import { PageHeader } from "@/components/page-header";
-import { titleCase, type MaterialListStatus, type MaterialStore } from "@/lib/constants";
+import type { DocType, MaterialListStatus, MaterialStore } from "@/lib/constants";
+import { getDict } from "@/lib/i18n/server";
+import { t } from "@/lib/i18n/t";
 
 type DbItem = {
   name: string;
@@ -29,6 +31,7 @@ export default async function MaterialListPage({
   const { id } = await params;
   const profile = await getProfile();
   if (!profile) notFound();
+  const d = await getDict();
   const supabase = await createClient();
 
   const { data: list } = await supabase
@@ -51,9 +54,10 @@ export default async function MaterialListPage({
   );
   const org = profile.orgs;
   const backHref = document ? `/documents/${document.id}` : "/dashboard";
-  const backLabel = document
-    ? `${titleCase(document.type)} #${document.number}`
-    : "Dashboard";
+  const docName = document
+    ? `${d.pdf[document.type as DocType] ?? document.type} #${document.number}`
+    : null;
+  const backLabel = docName ?? d.nav.dashboard;
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -66,9 +70,9 @@ export default async function MaterialListPage({
       <PageHeader
         title={list.name}
         subtitle={
-          document
-            ? `Bills onto ${titleCase(document.type)} #${document.number} as one line`
-            : "Materials list"
+          docName
+            ? t(d.materials.billsOnto, { doc: docName })
+            : d.materials.materialsListSubtitle
         }
       />
 

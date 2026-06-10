@@ -2,7 +2,9 @@
 
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import { formatCurrency } from "@/lib/utils";
-import { MATERIAL_STORE_LABELS, type MaterialStore } from "@/lib/constants";
+import type { MaterialStore } from "@/lib/constants";
+import { defaultLocale, type Locale } from "@/lib/i18n/config";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 import { lineCost, listCost, listSavings } from "@/lib/materials/calc";
 
 export type MaterialsPdfItem = {
@@ -21,6 +23,8 @@ export type MaterialsPdfData = {
   orgName: string;
   zip: string | null;
   items: MaterialsPdfItem[];
+  /** Language the PDF is rendered in — independent of the UI language. */
+  lang?: Locale;
 };
 
 const s = StyleSheet.create({
@@ -46,6 +50,8 @@ const s = StyleSheet.create({
 });
 
 export function MaterialsPDF({ data }: { data: MaterialsPdfData }) {
+  const lang = data.lang ?? defaultLocale;
+  const d = dictionaries[lang];
   const cost = listCost(data.items);
   const savings = listSavings(data.items);
 
@@ -60,23 +66,23 @@ export function MaterialsPDF({ data }: { data: MaterialsPdfData }) {
             <Text style={[s.muted, { marginTop: 4 }]}>{data.orgName}</Text>
           </View>
           <View style={{ alignItems: "flex-end" }}>
-            <Text style={s.docType}>Materials</Text>
+            <Text style={s.docType}>{d.materialsPdf.materials}</Text>
             <Text style={s.muted}>{data.listName}</Text>
-            {data.zip ? <Text style={s.muted}>ZIP {data.zip}</Text> : null}
-            <Text style={s.internal}>Internal — not for customer</Text>
+            {data.zip ? <Text style={s.muted}>{d.materialsPdf.zip} {data.zip}</Text> : null}
+            <Text style={s.internal}>{d.materialsPdf.internalNote}</Text>
           </View>
         </View>
 
         <View style={s.section}>
           <View style={s.th}>
-            <Text style={s.cItem}>Item</Text>
-            <Text style={s.cQty}>Qty</Text>
-            <Text style={s.cUnit}>Unit</Text>
-            <Text style={s.cStore}>Store</Text>
-            <Text style={s.cNum}>Home Depot</Text>
-            <Text style={s.cNum}>Lowe&apos;s</Text>
-            <Text style={s.cNum}>Cost</Text>
-            <Text style={s.cNum}>Line</Text>
+            <Text style={s.cItem}>{d.materialsPdf.item}</Text>
+            <Text style={s.cQty}>{d.materialsPdf.qty}</Text>
+            <Text style={s.cUnit}>{d.materialsPdf.unit}</Text>
+            <Text style={s.cStore}>{d.materialsPdf.store}</Text>
+            <Text style={s.cNum}>{d.stores.home_depot}</Text>
+            <Text style={s.cNum}>{d.stores.lowes}</Text>
+            <Text style={s.cNum}>{d.materialsPdf.cost}</Text>
+            <Text style={s.cNum}>{d.materialsPdf.line}</Text>
           </View>
           {data.items.map((i, idx) => (
             <View style={s.td} key={idx} wrap={false}>
@@ -86,28 +92,28 @@ export function MaterialsPDF({ data }: { data: MaterialsPdfData }) {
               </View>
               <Text style={s.cQty}>{i.qty}</Text>
               <Text style={s.cUnit}>{i.unit ?? ""}</Text>
-              <Text style={s.cStore}>{MATERIAL_STORE_LABELS[i.store]}</Text>
-              <Text style={s.cNum}>{i.hd_price ? formatCurrency(i.hd_price) : "—"}</Text>
-              <Text style={s.cNum}>{i.lowes_price ? formatCurrency(i.lowes_price) : "—"}</Text>
-              <Text style={s.cNum}>{i.unit_cost ? formatCurrency(i.unit_cost) : "—"}</Text>
-              <Text style={s.cNum}>{formatCurrency(lineCost(i))}</Text>
+              <Text style={s.cStore}>{d.stores[i.store]}</Text>
+              <Text style={s.cNum}>{i.hd_price ? formatCurrency(i.hd_price, lang) : "—"}</Text>
+              <Text style={s.cNum}>{i.lowes_price ? formatCurrency(i.lowes_price, lang) : "—"}</Text>
+              <Text style={s.cNum}>{i.unit_cost ? formatCurrency(i.unit_cost, lang) : "—"}</Text>
+              <Text style={s.cNum}>{formatCurrency(lineCost(i), lang)}</Text>
             </View>
           ))}
 
           <View style={s.totals}>
             <View style={s.totalRow}>
-              <Text style={s.muted}>Material cost</Text>
-              <Text>{formatCurrency(cost)}</Text>
+              <Text style={s.muted}>{d.materialsPdf.materialCost}</Text>
+              <Text>{formatCurrency(cost, lang)}</Text>
             </View>
             {savings > 0 ? (
               <View style={s.totalRow}>
-                <Text style={s.muted}>Saved by comparing</Text>
-                <Text style={s.save}>{formatCurrency(savings)}</Text>
+                <Text style={s.muted}>{d.materialsPdf.savedByComparing}</Text>
+                <Text style={s.save}>{formatCurrency(savings, lang)}</Text>
               </View>
             ) : null}
             <View style={s.grand}>
-              <Text>Total</Text>
-              <Text>{formatCurrency(cost)}</Text>
+              <Text>{d.materialsPdf.total}</Text>
+              <Text>{formatCurrency(cost, lang)}</Text>
             </View>
           </View>
         </View>

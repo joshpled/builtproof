@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
+import { isLocale } from "@/lib/i18n/config";
+import { getLocale } from "@/lib/i18n/server";
 import type { DocType, DocStatus } from "@/lib/constants";
 
 export type LineItemInput = {
@@ -17,9 +19,11 @@ export async function createDocument(jobId: string, type: DocType) {
   if (!profile) redirect("/login");
   const supabase = await createClient();
 
+  // New documents default to the language the user is working in.
+  const lang = await getLocale();
   const { data, error } = await supabase
     .from("documents")
-    .insert({ org_id: profile.org_id, job_id: jobId, type, status: "draft" })
+    .insert({ org_id: profile.org_id, job_id: jobId, type, status: "draft", lang })
     .select("id")
     .single();
   if (error) throw new Error(error.message);
@@ -105,6 +109,21 @@ export async function saveDocument(
     })
     .eq("id", id);
   if (docErr) throw new Error(docErr.message);
+
+  revalidatePath(`/documents/${id}`);
+  return { ok: true };
+}
+
+// Output language for PDFs/signing — switchable even after the doc is signed
+// (it changes presentation, not content).
+export async function setDocumentLang(id: string, lang: string) {
+  const profile = await getProfile();
+  if (!profile) redirect("/login");
+  if (!isLocale(lang)) return { error: "Unsupported language." };
+  const supabase = await createClient();
+
+  const { error } = await supabase.from("documents").update({ lang }).eq("id", id);
+  if (error) return { error: error.message };
 
   revalidatePath(`/documents/${id}`);
   return { ok: true };

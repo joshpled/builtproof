@@ -9,8 +9,10 @@ import { Label } from "@/components/ui/label";
 import { GoogleIcon } from "@/components/google-icon";
 import { LoginNotice } from "@/components/login-notice";
 import { Wrench } from "lucide-react";
+import { useDict } from "@/lib/i18n/client";
 
 export default function LoginPage() {
+  const d = useDict();
   const [state, action, pending] = useActionState(signIn, null);
   const [gState, gAction, gPending] = useActionState(signInWithGoogle, null);
 
@@ -24,8 +26,8 @@ export default function LoginPage() {
       </Link>
 
       <div className="rounded-[--radius] border border-border bg-surface p-6 shadow-sm">
-        <h1 className="text-2xl font-bold">Sign in</h1>
-        <p className="mt-1 text-sm text-muted">Welcome back. Pick up where you left off.</p>
+        <h1 className="text-2xl font-bold">{d.auth.signIn}</h1>
+        <p className="mt-1 text-sm text-muted">{d.auth.welcomeBack}</p>
 
         <Suspense fallback={null}>
           <LoginNotice />
@@ -33,37 +35,37 @@ export default function LoginPage() {
 
         <form action={gAction} className="mt-6">
           <Button type="submit" variant="outline" className="w-full" disabled={gPending}>
-            <GoogleIcon /> {gPending ? "Connecting…" : "Continue with Google"}
+            <GoogleIcon /> {gPending ? d.auth.connecting : d.auth.continueWithGoogle}
           </Button>
           {gState?.error && <p className="mt-2 text-sm text-danger">{gState.error}</p>}
         </form>
 
         <div className="my-5 flex items-center gap-3">
           <span className="h-px flex-1 bg-border" />
-          <span className="text-xs text-muted">or</span>
+          <span className="text-xs text-muted">{d.auth.or}</span>
           <span className="h-px flex-1 bg-border" />
         </div>
 
         <form action={action} className="space-y-4">
           <div>
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{d.auth.email}</Label>
             <Input id="email" name="email" type="email" required autoComplete="email" />
           </div>
           <div>
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{d.auth.password}</Label>
             <Input id="password" name="password" type="password" required autoComplete="current-password" />
           </div>
           {state?.error && <p className="text-sm text-danger">{state.error}</p>}
           <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? "Signing in…" : "Sign in"}
+            {pending ? d.auth.signingIn : d.auth.signIn}
           </Button>
         </form>
       </div>
 
       <p className="mt-4 text-center text-sm text-muted">
-        No account?{" "}
+        {d.auth.noAccount}{" "}
         <Link href="/signup" className="font-semibold text-accent hover:underline">
-          Start free
+          {d.auth.startFree}
         </Link>
       </p>
     </div>

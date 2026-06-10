@@ -7,8 +7,10 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useDict } from "@/lib/i18n/client";
 
 export function MfaChallenge() {
+  const d = useDict();
   const supabase = createClient();
   const router = useRouter();
   const [factorId, setFactorId] = useState<string | null>(null);
@@ -44,12 +46,10 @@ export function MfaChallenge() {
     <div className="mx-auto flex min-h-[80vh] w-full max-w-sm flex-col justify-center px-4">
       <div className="rounded-[--radius] border border-border bg-surface p-6">
         <ShieldCheck size={28} className="text-accent" />
-        <h1 className="mt-3 text-xl font-bold">Two-factor verification</h1>
-        <p className="mt-1 text-sm text-muted">
-          Enter the 6-digit code from your authenticator app.
-        </p>
+        <h1 className="mt-3 text-xl font-bold">{d.mfa.challengeTitle}</h1>
+        <p className="mt-1 text-sm text-muted">{d.mfa.challengeNote}</p>
         <div className="mt-4">
-          <Label htmlFor="code">Code</Label>
+          <Label htmlFor="code">{d.mfa.code}</Label>
           <Input
             id="code"
             inputMode="numeric"
@@ -63,7 +63,7 @@ export function MfaChallenge() {
         </div>
         {error && <p className="mt-2 text-sm text-danger">{error}</p>}
         <Button className="mt-4 w-full" disabled={busy || code.trim().length < 6 || !factorId} onClick={verify}>
-          {busy ? "Verifying…" : "Verify"}
+          {busy ? d.mfa.verifying : d.mfa.verify}
         </Button>
       </div>
     </div>

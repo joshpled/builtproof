@@ -3,8 +3,11 @@ import { Plus, Phone, MapPin } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
+import { getDict } from "@/lib/i18n/server";
+import { plural } from "@/lib/i18n/t";
 
 export default async function CustomersPage() {
+  const d = await getDict();
   const supabase = await createClient();
   const { data: customers } = await supabase
     .from("customers")
@@ -14,18 +17,18 @@ export default async function CustomersPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader
-        title="Customers"
-        subtitle="Everyone you do business with."
+        title={d.customers.title}
+        subtitle={d.customers.subtitle}
         action={
           <Link href="/customers/new">
-            <Button><Plus size={18} /> New customer</Button>
+            <Button><Plus size={18} /> {d.customers.newCustomer}</Button>
           </Link>
         }
       />
 
       {!customers?.length ? (
         <div className="rounded-[--radius] border border-dashed border-border p-12 text-center text-muted">
-          No customers yet. Add your first one to get started.
+          {d.customers.emptyList}
         </div>
       ) : (
         <div className="divide-y divide-border overflow-hidden rounded-[--radius] border border-border bg-surface">
@@ -45,7 +48,10 @@ export default async function CustomersPage() {
                   </div>
                 </div>
                 <span className="shrink-0 text-sm text-muted">
-                  {jobCount} {jobCount === 1 ? "job" : "jobs"}
+                  {plural(jobCount, {
+                    one: d.customers.jobCountOne,
+                    other: d.customers.jobCountOther,
+                  })}
                 </span>
               </Link>
             );

@@ -7,8 +7,10 @@ import { setPin as setPinAction, clearPin as clearPinAction } from "@/app/auth/p
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useDict } from "@/lib/i18n/client";
 
 export function PinSettings({ hasPin }: { hasPin: boolean }) {
+  const d = useDict();
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [pin, setPin] = useState("");
@@ -25,8 +27,8 @@ export function PinSettings({ hasPin }: { hasPin: boolean }) {
 
   async function save() {
     setError(null);
-    if (pin.length < 4) return setError("PIN must be at least 4 digits.");
-    if (pin !== confirm) return setError("Those PINs don't match.");
+    if (pin.length < 4) return setError(d.pin.pinTooShort);
+    if (pin !== confirm) return setError(d.pin.pinMismatch);
     setBusy(true);
     const res = await setPinAction(pin);
     setBusy(false);
@@ -45,13 +47,10 @@ export function PinSettings({ hasPin }: { hasPin: boolean }) {
   if (editing) {
     return (
       <div className="space-y-4">
-        <p className="text-sm text-muted">
-          Choose a 4–8 digit PIN. You&apos;ll use it to jump straight back in instead of
-          signing in again.
-        </p>
+        <p className="text-sm text-muted">{d.pin.choosePin}</p>
         <div className="grid max-w-xs gap-3">
           <div>
-            <Label htmlFor="pin">New PIN</Label>
+            <Label htmlFor="pin">{d.pin.newPin}</Label>
             <Input
               id="pin"
               type="password"
@@ -64,7 +63,7 @@ export function PinSettings({ hasPin }: { hasPin: boolean }) {
             />
           </div>
           <div>
-            <Label htmlFor="confirm">Confirm PIN</Label>
+            <Label htmlFor="confirm">{d.pin.confirmPin}</Label>
             <Input
               id="confirm"
               type="password"
@@ -80,10 +79,10 @@ export function PinSettings({ hasPin }: { hasPin: boolean }) {
         {error && <p className="text-sm text-danger">{error}</p>}
         <div className="flex gap-2">
           <Button size="sm" disabled={busy || pin.length < 4} onClick={save}>
-            {busy ? "Saving…" : "Save PIN"}
+            {busy ? d.common.saving : d.pin.savePin}
           </Button>
           <Button size="sm" variant="ghost" onClick={reset}>
-            Cancel
+            {d.common.cancel}
           </Button>
         </div>
       </div>
@@ -94,17 +93,15 @@ export function PinSettings({ hasPin }: { hasPin: boolean }) {
     return (
       <div>
         <p className="flex items-center gap-2 font-semibold text-success">
-          <Lock size={18} /> Quick-unlock PIN is on
+          <Lock size={18} /> {d.pin.pinOn}
         </p>
-        <p className="mt-1 text-sm text-muted">
-          After 15 minutes idle, enter your PIN to continue — no full sign-in needed.
-        </p>
+        <p className="mt-1 text-sm text-muted">{d.pin.pinOnNote}</p>
         <div className="mt-3 flex gap-2">
           <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-            Change PIN
+            {d.pin.changePin}
           </Button>
           <Button size="sm" variant="danger" disabled={busy} onClick={remove}>
-            <LockOpen size={16} /> Turn off
+            <LockOpen size={16} /> {d.pin.turnOff}
           </Button>
         </div>
       </div>
@@ -113,12 +110,9 @@ export function PinSettings({ hasPin }: { hasPin: boolean }) {
 
   return (
     <div>
-      <p className="text-sm text-muted">
-        Set a PIN to get back in fast without signing in every time. Your login stays
-        secure — the PIN just unlocks the screen on this device.
-      </p>
+      <p className="text-sm text-muted">{d.pin.setupNote}</p>
       <Button size="sm" className="mt-3" onClick={() => setEditing(true)}>
-        <Lock size={16} /> Set up a PIN
+        <Lock size={16} /> {d.pin.setupPin}
       </Button>
     </div>
   );
