@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { PenLine, Send, Copy, Check, X, ShieldCheck } from "lucide-react";
+import { useState, useSyncExternalStore, useTransition } from "react";
+import { PenLine, Send, Copy, Check, X, ShieldCheck, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +11,8 @@ import { defaultLocale, localeNames, type Locale } from "@/lib/i18n/config";
 import { useDict, useLocale } from "@/lib/i18n/client";
 import { t } from "@/lib/i18n/t";
 import { signInPerson, createSignToken } from "@/app/(app)/documents/actions";
+
+const subscribeNoop = () => () => {};
 
 export function SignControls({
   docId,
@@ -34,7 +36,15 @@ export function SignControls({
   const [error, setError] = useState<string | null>(null);
   const [link, setLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const [pending, startTransition] = useTransition();
+  // navigator only exists client-side; reading it via useSyncExternalStore keeps
+  // the server render and first client render consistent (false → re-render true).
+  const canShare = useSyncExternalStore(
+    subscribeNoop,
+    () => typeof navigator.share === "function",
+    () => false,
+  );
 
   if (signedAt) {
     return (
@@ -78,11 +88,51 @@ export function SignControls({
     });
   }
 
+  // Legacy fallback for browsers where the async clipboard API is unavailable
+  // or rejects (iOS Safari can reject on permission/gesture-timing grounds).
+  function legacyCopy(text: string): boolean {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
   async function copy() {
     if (!link) return;
-    await navigator.clipboard.writeText(link);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    setCopyError(false);
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(link);
+      ok = true;
+    } catch {
+      ok = legacyCopy(link);
+    }
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } else {
+      setCopyError(true);
+    }
+  }
+
+  async function share() {
+    if (!link) return;
+    try {
+      await navigator.share({ url: link });
+    } catch {
+      // User dismissed the share sheet — not an error.
+    }
   }
 
   return (
@@ -101,11 +151,22 @@ export function SignControls({
         <div className="mt-3">
           <Label>{d.signControls.shareableLink}</Label>
           <div className="flex gap-2">
-            <Input readOnly value={link} className="text-xs" onFocus={(e) => e.target.select()} />
-            <Button size="icon" variant="outline" onClick={copy}>
+            <Input
+              readOnly
+              value={link}
+              className="text-base sm:text-xs"
+              onFocus={(e) => e.target.select()}
+            />
+            <Button size="icon" variant="outline" onClick={copy} aria-label={d.signControls.copyLink}>
               {copied ? <Check size={16} className="text-success" /> : <Copy size={16} />}
             </Button>
           </div>
+          {canShare && (
+            <Button variant="dark" className="mt-2 w-full sm:w-auto" onClick={share}>
+              <Share2 size={16} /> {d.signControls.shareLink}
+            </Button>
+          )}
+          {copyError && <p className="mt-1 text-sm text-danger">{d.signControls.copyFailed}</p>}
           <p className="mt-1 text-xs text-muted">
             {d.signControls.sendToCustomer}{" "}
             {t(d.signControls.customerSeesIn, { language: localeNames[docLang] })}
