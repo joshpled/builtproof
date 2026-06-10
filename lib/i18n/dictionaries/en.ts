@@ -331,6 +331,7 @@ export const en = {
     copyLink: "Copy link",
     shareLink: "Share link",
     copyFailed: "Couldn't copy. Tap the link, then copy it manually.",
+    signingLanguage: "Signing page language",
     sendToCustomer: "Send this to your customer. They sign without logging in.",
     customerSeesIn: "Your customer will see the signing page in {language}.",
     customerSignature: "Customer signature",

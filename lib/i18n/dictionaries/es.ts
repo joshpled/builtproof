@@ -333,6 +333,7 @@ export const es: Messages = {
     copyLink: "Copiar enlace",
     shareLink: "Compartir enlace",
     copyFailed: "No se pudo copiar. Toca el enlace y cópialo manualmente.",
+    signingLanguage: "Idioma de la página de firma",
     sendToCustomer: "Envíaselo a tu cliente. Firma sin iniciar sesión.",
     customerSeesIn: "Tu cliente verá la página de firma en {language}.",
     customerSignature: "Firma del cliente",
