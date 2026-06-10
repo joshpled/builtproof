@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDict } from "@/lib/i18n/client";
-import { plural, t } from "@/lib/i18n/t";
+import { errMsg, plural, t } from "@/lib/i18n/t";
 
 export function PinLock() {
   const d = useDict();
@@ -43,7 +43,7 @@ export function PinLock() {
         })
       );
     } else {
-      setError(res.error ?? d.pin.somethingWrong);
+      setError(res.error ? errMsg(d.errors, res.error) : d.pin.somethingWrong);
     }
   }
 

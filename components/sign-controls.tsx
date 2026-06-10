@@ -9,7 +9,7 @@ import { SignaturePad } from "@/components/signature-pad";
 import { formatDate } from "@/lib/utils";
 import { defaultLocale, localeNames, type Locale } from "@/lib/i18n/config";
 import { useDict, useLocale } from "@/lib/i18n/client";
-import { t } from "@/lib/i18n/t";
+import { errMsg, t } from "@/lib/i18n/t";
 import { LangPicker } from "@/components/lang-picker";
 import { signInPerson, createSignToken, setDocumentLang } from "@/app/(app)/documents/actions";
 
@@ -89,7 +89,7 @@ export function SignControls({
     setError(null);
     startTransition(async () => {
       const res = await signInPerson(docId, name, image ?? "");
-      if (res?.error) setError(res.error);
+      if (res?.error) setError(errMsg(d.errors, res.error));
       else setModalOpen(false);
     });
   }
@@ -98,7 +98,7 @@ export function SignControls({
     setError(null);
     startTransition(async () => {
       const res = await createSignToken(docId);
-      if (res?.error) setError(res.error);
+      if (res?.error) setError(errMsg(d.errors, res.error));
       else if (res?.url) setLink(res.url);
     });
   }

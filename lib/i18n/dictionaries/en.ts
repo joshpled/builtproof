@@ -415,6 +415,23 @@ export const en = {
     total: "Total",
     savingByStore: "Saving {amount} by store",
   },
+  // Server actions return a stable error CODE (the key); the client maps it to one of
+  // these strings via errMsg(). Never return raw English from a "use server" action.
+  errors: {
+    generic: "Something went wrong.",
+    notSignedIn: "You're not signed in.",
+    sessionExpired: "Your session expired — please sign in.",
+    documentNotFound: "Document not found.",
+    alreadySigned: "This document has already been signed.",
+    nameSignatureRequired: "Name and signature are required.",
+    invalidSignatureImage: "Invalid signature image.",
+    documentLocked: "This document is signed and can no longer be edited.",
+    materialsLocked: "The linked document is signed — materials are locked.",
+    unsupportedLanguage: "Unsupported language.",
+    pinDigits: "PIN must be 4 to 8 digits.",
+    linkExpired: "This signing link has expired. Ask the sender for a new one.",
+    invalidLink: "This signing link is invalid. Ask the sender for a new one.",
+  },
 };
 
 /** The shape every locale must implement (values are plain `string`). */

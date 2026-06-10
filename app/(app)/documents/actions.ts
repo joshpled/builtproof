@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
+import { siteOrigin } from "@/lib/site-url";
 import { defaultLocale, isLocale } from "@/lib/i18n/config";
+import type { ActionError } from "@/lib/i18n/error-codes";
 import type { DocType, DocStatus } from "@/lib/constants";
 
 export type LineItemInput = {
@@ -51,7 +53,7 @@ export async function saveDocument(
     .eq("id", id)
     .single();
   if (locked?.signed_at) {
-    return { error: "This document is signed and can no longer be edited." };
+    return { error: "documentLocked" } satisfies ActionError;
   }
 
   // Sanitize: clamp to non-negative finite numbers (defense beyond the UI).
@@ -118,7 +120,7 @@ export async function saveDocument(
 export async function setDocumentLang(id: string, lang: string) {
   const profile = await getProfile();
   if (!profile) redirect("/login");
-  if (!isLocale(lang)) return { error: "Unsupported language." };
+  if (!isLocale(lang)) return { error: "unsupportedLanguage" } satisfies ActionError;
   const supabase = await createClient();
 
   const { error } = await supabase.from("documents").update({ lang }).eq("id", id);
@@ -149,6 +151,12 @@ export async function recordPayment(formData: FormData) {
     .eq("id", document_id)
     .single();
   if (!ownedDoc) return;
+
+  // Sanity ceiling: a single payment can't exceed the document total plus a small
+  // overpayment cushion (rounding, tip). Stops a malformed/hostile client from
+  // recording an absurd amount and flipping the doc to "paid".
+  const maxAmount = Math.max(ownedDoc.total, 0) + 100_00; // total + $100 cushion
+  if (amount > maxAmount) return;
 
   const { error } = await supabase.from("payments").insert({
     org_id: profile.org_id,
@@ -203,10 +211,10 @@ export async function signInPerson(
   const profile = await getProfile();
   if (!profile) redirect("/login");
   if (!signerName.trim() || !imageDataUrl) {
-    return { error: "Name and signature are required." };
+    return { error: "nameSignatureRequired" } satisfies ActionError;
   }
   if (!imageDataUrl.startsWith("data:image/png") || imageDataUrl.length > 300000) {
-    return { error: "Invalid signature image." };
+    return { error: "invalidSignatureImage" } satisfies ActionError;
   }
   const supabase = await createClient();
 
@@ -215,8 +223,8 @@ export async function signInPerson(
     .select("id, status, signed_at")
     .eq("id", id)
     .single();
-  if (!doc) return { error: "Document not found." };
-  if (doc.signed_at) return { error: "Already signed." };
+  if (!doc) return { error: "documentNotFound" } satisfies ActionError;
+  if (doc.signed_at) return { error: "alreadySigned" } satisfies ActionError;
 
   const { error } = await supabase.from("signatures").insert({
     org_id: profile.org_id,
@@ -225,7 +233,7 @@ export async function signInPerson(
     signature_image: imageDataUrl,
     method: "in_person",
   });
-  if (error) return { error: error.message };
+  if (error) return { error: "generic" } satisfies ActionError;
 
   const nextStatus =
     doc.status === "draft" || doc.status === "sent" ? "accepted" : doc.status;
@@ -249,7 +257,7 @@ export async function createSignToken(id: string) {
     .select("sign_token, status, signed_at")
     .eq("id", id)
     .single();
-  if (!doc) return { error: "Document not found." };
+  if (!doc) return { error: "documentNotFound" } satisfies ActionError;
 
   let token = doc.sign_token as string | null;
   if (!token) {
@@ -260,10 +268,11 @@ export async function createSignToken(id: string) {
       .from("documents")
       .update({ sign_token: token, status: nextStatus, sign_token_expires_at: expires })
       .eq("id", id);
-    if (error) return { error: error.message };
+    if (error) return { error: "generic" } satisfies ActionError;
     revalidatePath(`/documents/${id}`);
   }
 
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  // Derive origin from the request so signing links work on previews, not just prod.
+  const base = await siteOrigin();
   return { ok: true, url: `${base}/sign/${token}` };
 }

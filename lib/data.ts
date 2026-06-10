@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 export type Org = {
@@ -22,8 +23,12 @@ export type Profile = {
   orgs: Org;
 };
 
-/** Current user's profile joined with their org. Null if not signed in. */
-export async function getProfile(): Promise<Profile | null> {
+/**
+ * Current user's profile joined with their org. Null if not signed in.
+ * Wrapped in React `cache()` so repeated calls within one request/render (layout +
+ * page + each server action) dedupe to a single auth + profiles round-trip.
+ */
+export const getProfile = cache(async (): Promise<Profile | null> => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -37,4 +42,4 @@ export async function getProfile(): Promise<Profile | null> {
     .single();
 
   return (data as unknown as Profile) ?? null;
-}
+});

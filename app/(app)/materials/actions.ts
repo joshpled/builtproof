@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
+import type { ActionError } from "@/lib/i18n/error-codes";
 import type { MaterialStore, MaterialListStatus } from "@/lib/constants";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
@@ -87,7 +88,7 @@ export async function saveMaterialList(
       .eq("id", owner.document_id)
       .single();
     if (ownerDoc?.signed_at) {
-      return { error: "The linked document is signed — this materials list is locked." };
+      return { error: "materialsLocked" } satisfies ActionError;
     }
   }
 
@@ -160,21 +161,17 @@ export async function saveMaterialList(
   }
 
   // Keep an attached document's rolled-up "Materials" line in sync — but never
-  // touch a signed document (it's a locked legal record).
-  const { data: list } = await supabase
-    .from("material_lists")
-    .select("document_id")
-    .eq("id", id)
-    .single();
-  if (list?.document_id) {
+  // touch a signed document (it's a locked legal record). Reuse the `owner` lookup
+  // from the lock check above; the binding can't change within this action.
+  if (owner?.document_id) {
     const { data: doc } = await supabase
       .from("documents")
       .select("signed_at")
-      .eq("id", list.document_id)
+      .eq("id", owner.document_id)
       .single();
     if (!doc?.signed_at) {
-      await syncDocumentMaterials(supabase, profile.org_id, id, list.document_id);
-      revalidatePath(`/documents/${list.document_id}`);
+      await syncDocumentMaterials(supabase, profile.org_id, id, owner.document_id);
+      revalidatePath(`/documents/${owner.document_id}`);
     }
   }
 
@@ -218,7 +215,7 @@ export async function deleteMaterialList(id: string) {
       .eq("id", list.document_id)
       .single();
     if (ownerDoc?.signed_at) {
-      return { error: "The linked document is signed — materials are locked." };
+      return { error: "materialsLocked" } satisfies ActionError;
     }
     await supabase
       .from("line_items")
