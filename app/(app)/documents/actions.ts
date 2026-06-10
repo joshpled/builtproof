@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
-import { isLocale } from "@/lib/i18n/config";
-import { getLocale } from "@/lib/i18n/server";
+import { defaultLocale, isLocale } from "@/lib/i18n/config";
 import type { DocType, DocStatus } from "@/lib/constants";
 
 export type LineItemInput = {
@@ -19,11 +18,11 @@ export async function createDocument(jobId: string, type: DocType) {
   if (!profile) redirect("/login");
   const supabase = await createClient();
 
-  // New documents default to the language the user is working in.
-  const lang = await getLocale();
+  // New documents always default to English regardless of the UI language;
+  // the sender switches per document when the customer needs Spanish.
   const { data, error } = await supabase
     .from("documents")
-    .insert({ org_id: profile.org_id, job_id: jobId, type, status: "draft", lang })
+    .insert({ org_id: profile.org_id, job_id: jobId, type, status: "draft", lang: defaultLocale })
     .select("id")
     .single();
   if (error) throw new Error(error.message);
