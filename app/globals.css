@@ -45,6 +45,9 @@
   --animate-fade-in-up: fade-in-up 0.6s cubic-bezier(0.21, 0.6, 0.35, 1) both;
   --animate-fade-in: fade-in 0.5s ease-out both;
   --animate-scale-in: scale-in 0.4s cubic-bezier(0.21, 0.6, 0.35, 1) both;
+  /* The demo's stamp moment: pops in oversized, settles tilted. Tilt comes
+     from CSS vars on the element (see components/stamp.tsx). */
+  --animate-stamp-in: stamp-in 0.4s cubic-bezier(0.21, 0.6, 0.35, 1) both;
 
   @keyframes fade-in-up {
     from {
@@ -72,6 +75,16 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+  @keyframes stamp-in {
+    from {
+      opacity: 0;
+      transform: scale(1.6) rotate(var(--stamp-tilt-from, -8deg));
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) rotate(var(--stamp-tilt, -3deg));
     }
   }
 }

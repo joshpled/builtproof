@@ -11,7 +11,7 @@ import { NumericInput } from "@/components/ui/numeric-input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, staggerDelay } from "@/lib/utils";
 import { DOC_STATUSES, type DocStatus } from "@/lib/constants";
 import type { Locale } from "@/lib/i18n/config";
 import { useDict } from "@/lib/i18n/client";
@@ -62,6 +62,9 @@ export function DocumentEditor({
       ? initial.items.map((i) => ({ description: i.description, qty: i.qty, unitPrice: i.unit_price / 100 }))
       : [{ description: "", qty: 1, unitPrice: 0 }]
   );
+  // Stagger only the rows present at mount — rows added later must appear
+  // instantly (a delayed fade reads as a dead "add" click).
+  const [initialRowCount] = useState(() => rows.length);
   const [tax, setTax] = useState(initial.tax / 100);
   const [notes, setNotes] = useState(initial.notes ?? "");
   const [dueDate, setDueDate] = useState(initial.due_date ?? "");
@@ -171,7 +174,15 @@ export function DocumentEditor({
             <span className="col-span-2 text-right">{d.pdf.amount}</span>
           </div>
           {rows.map((r, idx) => (
-            <div key={idx} className="grid grid-cols-12 items-center gap-2">
+            <div
+              key={idx}
+              className={
+                idx < initialRowCount
+                  ? "animate-fade-in-up grid grid-cols-12 items-center gap-2"
+                  : "grid grid-cols-12 items-center gap-2"
+              }
+              style={idx < initialRowCount ? staggerDelay(idx) : undefined}
+            >
               <Input
                 className="col-span-12 sm:col-span-6"
                 placeholder={d.documents.descriptionPlaceholder}

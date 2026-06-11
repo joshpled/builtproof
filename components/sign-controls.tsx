@@ -11,6 +11,7 @@ import { defaultLocale, localeNames, type Locale } from "@/lib/i18n/config";
 import { useDict, useLocale } from "@/lib/i18n/client";
 import { errMsg, t } from "@/lib/i18n/t";
 import { LangPicker } from "@/components/lang-picker";
+import { Stamp } from "@/components/stamp";
 import { signInPerson, createSignToken, setDocumentLang } from "@/app/(app)/documents/actions";
 
 const subscribeNoop = () => () => {};
@@ -22,6 +23,7 @@ export function SignControls({
   signerMethod,
   docLang = defaultLocale,
   isEmpty = false,
+  balanceCents = 0,
 }: {
   docId: string;
   signedAt: string | null;
@@ -31,6 +33,8 @@ export function SignControls({
   docLang?: Locale;
   // No line items yet — sending/signing is blocked (server enforces it too).
   isEmpty?: boolean;
+  // Outstanding balance; drives the "record payment" nudge once signed.
+  balanceCents?: number;
 }) {
   const d = useDict();
   const uiLocale = useLocale();
@@ -67,23 +71,37 @@ export function SignControls({
   if (signedAt) {
     return (
       <div className="rounded-(--radius) border border-success/30 bg-success/5 p-4">
-        <p className="flex items-center gap-2 font-semibold text-success">
-          <ShieldCheck size={18} /> {d.signControls.signed}
-        </p>
-        <p className="mt-1 text-sm text-ink">
-          {signerName ?? d.signControls.customerFallback} · {formatDate(signedAt, uiLocale)}
-          {signerMethod && (
-            <span className="text-muted">
-              {" "}
-              (
-              {signerMethod === "in_person"
-                ? d.signControls.methodInPerson
-                : d.signControls.methodRemote}
-              )
-            </span>
-          )}
-        </p>
-        <p className="mt-1 text-xs text-muted">{d.signControls.lockedNote}</p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="flex items-center gap-2 font-semibold text-success">
+              <ShieldCheck size={18} /> {d.signControls.signed}
+            </p>
+            <p className="mt-1 text-sm text-ink">
+              {signerName ?? d.signControls.customerFallback} · {formatDate(signedAt, uiLocale)}
+              {signerMethod && (
+                <span className="text-muted">
+                  {" "}
+                  (
+                  {signerMethod === "in_person"
+                    ? d.signControls.methodInPerson
+                    : d.signControls.methodRemote}
+                  )
+                </span>
+              )}
+            </p>
+            <p className="mt-1 text-xs text-muted">{d.signControls.lockedNote}</p>
+          </div>
+          <Stamp>
+            <Check size={14} strokeWidth={3} /> {d.signControls.signed}
+          </Stamp>
+        </div>
+        {balanceCents > 0 && (
+          <a href="#payments" className="mt-3 block">
+            <Button size="sm" className="w-full sm:w-auto">
+              {d.documents.recordPayment}
+            </Button>
+          </a>
+        )}
       </div>
     );
   }
@@ -156,12 +174,13 @@ export function SignControls({
   return (
     <div className="rounded-(--radius) border border-border bg-surface p-4">
       <p className="label-industrial mb-3">{d.signControls.signature}</p>
+      {/* Send is THE next step (the demo's big orange button); in-person is the alternate. */}
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => setModalOpen(true)} disabled={isEmpty}>
-          <PenLine size={16} /> {d.signControls.signInPerson}
-        </Button>
-        <Button size="sm" variant="dark" onClick={makeLink} disabled={pending || isEmpty}>
+        <Button size="sm" onClick={makeLink} disabled={pending || isEmpty}>
           <Send size={16} /> {d.signControls.sendForSignature}
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setModalOpen(true)} disabled={isEmpty}>
+          <PenLine size={16} /> {d.signControls.signInPerson}
         </Button>
       </div>
       {isEmpty && <p className="mt-2 text-sm text-muted">{d.signControls.emptyHint}</p>}

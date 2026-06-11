@@ -172,6 +172,14 @@ export const es: Messages = {
       "Conecta Stripe para que tus clientes paguen facturas con tarjeta, depositado directo a tu banco. Próximamente.",
     connectStripe: "Conectar Stripe",
   },
+  nextStep: {
+    title: "Siguiente paso",
+    buildProposal: "Crear propuesta",
+    addLineItems: "Agregar partidas",
+    getItSigned: "Consigue la firma",
+    markJobPaid: "Marcar trabajo pagado",
+    allDone: "Todo pagado — trabajo completo",
+  },
   pin: {
     choosePin:
       "Elige un PIN de 4 a 8 dígitos. Lo usarás para volver a entrar directo sin iniciar sesión de nuevo.",

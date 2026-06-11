@@ -31,6 +31,17 @@ export async function createDocument(jobId: string, type: DocType) {
     .single();
   if (error) throw new Error(error.message);
 
+  // First proposal moves a lead forward — the only automatic job-status bump
+  // (forward-only, guarded by the status filter; everything else stays manual).
+  if (type === "proposal") {
+    await supabase
+      .from("jobs")
+      .update({ status: "quoted" })
+      .eq("id", jobId)
+      .eq("status", "lead");
+  }
+
+  revalidatePath(`/jobs/${jobId}`);
   redirect(`/documents/${data.id}`);
 }
 
@@ -271,7 +282,7 @@ export async function createSignToken(id: string) {
 
   const { data: doc } = await supabase
     .from("documents")
-    .select("sign_token, status, signed_at, line_items(count)")
+    .select("sign_token, sign_token_expires_at, status, signed_at, line_items(count)")
     .eq("id", id)
     .single();
   if (!doc) return { error: "documentNotFound" } satisfies ActionError;
@@ -280,8 +291,13 @@ export async function createSignToken(id: string) {
     return { error: "emptyDocument" } satisfies ActionError;
   }
 
+  // Rotate expired tokens: re-sharing must always hand out a working link
+  // (the old link is already dead, so rotation invalidates nothing).
+  const expired =
+    doc.sign_token_expires_at != null &&
+    new Date(doc.sign_token_expires_at) < new Date();
   let token = doc.sign_token as string | null;
-  if (!token) {
+  if (!token || expired) {
     token = crypto.randomUUID();
     const nextStatus = doc.status === "draft" ? "sent" : doc.status;
     const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
