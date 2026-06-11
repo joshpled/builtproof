@@ -223,6 +223,8 @@ export const es: Messages = {
     invalidLinkBody: "Este enlace no parece correcto. Pide uno nuevo a quien lo envió.",
     notFound: "Documento no encontrado",
     notFoundBody: "Este enlace de firma no es válido o ha expirado.",
+    nothingToSign: "Aún no hay nada que firmar",
+    nothingToSignBody: "Este documento no tiene líneas. Pide a quien lo envió que agregue líneas y comparta el enlace de nuevo.",
     alreadySigned: "Ya está firmado",
     alreadySignedBody: "Este documento ya fue firmado. ¡Gracias!",
     forLine: "Para {name} · {date}",

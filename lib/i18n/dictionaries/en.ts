@@ -221,6 +221,8 @@ export const en = {
     invalidLinkBody: "This link doesn't look right. Ask the sender for a new one.",
     notFound: "Document not found",
     notFoundBody: "This signing link is invalid or has expired.",
+    nothingToSign: "Nothing to sign yet",
+    nothingToSignBody: "This document has no line items. Ask the sender to add items and share the link again.",
     alreadySigned: "Already signed",
     alreadySignedBody: "This document has already been signed. Thank you!",
     forLine: "For {name} · {date}",

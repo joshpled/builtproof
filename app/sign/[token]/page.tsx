@@ -112,6 +112,20 @@ export default async function SignPage({
     );
   }
 
+  // Items can be emptied after the link was shared; record_signature also
+  // rejects this server-side (migration 0011), this is the friendly face of it.
+  if (doc.items.length === 0) {
+    return (
+      <Shell>
+        <Notice
+          icon={<FileWarning size={22} />}
+          title={d.sign.nothingToSign}
+          body={d.sign.nothingToSignBody}
+        />
+      </Shell>
+    );
+  }
+
   const pdf: PdfData = {
     type: doc.type,
     lang,
