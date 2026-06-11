@@ -4,9 +4,9 @@ import type { Messages } from "./en";
 // fails `next build` — this is the translation-parity gate.
 export const es: Messages = {
   meta: {
-    title: "Builtproof — Propuestas, facturas y recibos para los oficios",
+    title: "Builtproof — Luce profesional. Gana más trabajos.",
     description:
-      "Maneja tu negocio de handyman: sigue clientes y trabajos, envía propuestas, facturas y recibos, cobra pagos y guarda registros firmados en un solo lugar.",
+      "Propuestas impecables, firmas al instante y facturas que sí se pagan — todo desde tu teléfono, en inglés y español. Hecho para handymen y los oficios.",
   },
   common: {
     save: "Guardar",
@@ -288,39 +288,137 @@ export const es: Messages = {
     errorRetry: "Error al guardar — reintentar",
   },
   marketing: {
-    forTrades: "Para handymen y los oficios",
-    heroTitlePre: "Propuestas, facturas y recibos —",
-    heroTitleAccent: "prueba construida.",
-    heroBody:
-      "Sigue clientes y trabajos, envía papeleo profesional, cobra pagos y guarda un registro firmado de cada trato. Una sola app. Teléfono, tableta y web.",
-    noCreditCard: "No se requiere tarjeta de crédito.",
-    featuresTitle: "Todo lo que tu oficina necesita",
-    featuresBody:
-      "Deja de hacer malabares con libretas, mensajes y hojas de cálculo. Maneja todo el trabajo desde un solo lugar.",
-    featCrmTitle: "CRM de clientes",
-    featCrmBody:
-      "Teléfonos, direcciones, notas e historial completo de trabajos de cada cliente — el trabajo repetido está a un toque.",
-    featPipelineTitle: "Flujo de trabajos",
-    featPipelineBody:
-      "Ve el estado de cada trabajo desde prospecto hasta pagado. Sabe exactamente dónde está cada proyecto.",
-    featDocsTitle: "Propuestas, facturas y recibos",
-    featDocsBody:
-      "Crea documentos con partidas en segundos y entrega al cliente un PDF impecable.",
-    featPayTitle: "Cobra",
-    featPayBody:
-      "Envía un enlace de pago o registra efectivo — cada dólar queda registrado contra la factura.",
-    featSignTitle: "Registros firmados",
-    featSignBody:
-      "Los clientes firman en el dispositivo, así siempre tienes una copia fiel de respaldo.",
-    featVaultTitle: "Bóveda de archivos",
-    featVaultBody:
-      "Fotos, contratos y recibos guardados de forma segura en cada trabajo, para siempre.",
-    howTitle: "Del apretón de manos al pago",
-    step1: "Agrega el cliente y su trabajo",
-    step2: "Envía una propuesta — la aceptan y firman",
-    step3: "Factúralo, cobra el pago, registra el recibo",
-    ctaTitle: "¿Listo para verte como el profesional que eres?",
-    ctaBody: "Configura tu negocio en menos de un minuto y envía tu primera propuesta hoy.",
+    nav: {
+      features: "Funciones",
+      demo: "Demo",
+      pricing: "Precios",
+      faq: "Preguntas",
+    },
+    hero: {
+      badge: "Hecho para handymen y los oficios",
+      title1: "Luce profesional.",
+      title2: "Gana más trabajos.",
+      body: "Propuestas impecables, firmas al instante y facturas que sí se pagan — todo desde el teléfono en tu bolsillo. Builtproof hace que un negocio de una persona luzca como una empresa establecida.",
+      ctaPrimary: "Empieza gratis",
+      ctaSecondary: "Míralo en acción",
+      note: "Gratis para empezar. Sin tarjeta de crédito.",
+      point1: "Registro firmado y con fecha de cada trabajo",
+      point2: "Inglés y español integrados",
+      point3: "Funciona en teléfono, tableta y web",
+    },
+    mockup: {
+      proposal: "Propuesta",
+      invoice: "Factura",
+      job: "Remodelación de baño",
+      line1: "Demolición y preparación",
+      line2: "Azulejo en paredes de ducha",
+      line3: "Instalar lavabo nuevo",
+      subtotal: "Subtotal",
+      tax: "Impuesto",
+      total: "Total",
+      sendForSignature: "Enviar para firma",
+      statusSent: "Enviada",
+      signToApprove: "Firma para aprobar",
+      signedBadge: "Firmado",
+      paidBadge: "Pagado",
+      paymentReceived: "Pago recibido",
+      sceneProposal: "Arma la propuesta en el sitio",
+      sceneSign: "El cliente firma al momento",
+      scenePaid: "Factúralo — y cobra",
+    },
+    features: {
+      title: "Maneja todo el trabajo desde tu bolsillo",
+      body: "Clientes, papeleo, firmas, dinero — una sola app en lugar de una libreta, una cadena de mensajes y una hoja de cálculo.",
+      crmTitle: "Cada cliente, a un toque",
+      crmBody:
+        "Teléfonos, direcciones, notas e historial completo de trabajos — el trabajo repetido te encuentra.",
+      pipelineTitle: "Sabe dónde va cada trabajo",
+      pipelineBody:
+        "Prospecto, cotizado, agendado, pagado — un tablero a color de todo tu negocio.",
+      docsTitle: "Papeleo que gana trabajos",
+      docsBody:
+        "Propuestas y facturas con partidas que parecen de una gran empresa. PDF impecable, con tu nombre.",
+      payTitle: "Cobra sin perseguir a nadie",
+      payBody:
+        "Registra efectivo o tarjeta contra cada factura y mira el saldo llegar a cero.",
+      signTitle: "Prueba firmada, siempre",
+      signBody:
+        "Los clientes firman en tu teléfono o desde un enlace. Con fecha, bloqueado y tuyo para siempre.",
+      vaultTitle: "Cada foto y archivo, guardado",
+      vaultBody:
+        "Fotos del antes y después, contratos, recibos — adjuntos al trabajo, no perdidos en tu galería.",
+    },
+    tour: {
+      title: "Mira cómo fluye un trabajo",
+      body: "Recorre un trabajo real — desde el primer toque a la puerta hasta el dinero en el banco.",
+      stepOf: "Paso {current} de {total}",
+      prev: "Atrás",
+      next: "Siguiente",
+      step1Title: "Tu día de un vistazo",
+      step1Caption:
+        "Trabajos abiertos, dinero pendiente y lo que sigue — el panel lleva la cuenta por ti.",
+      step2Title: "Arma la propuesta en el sitio",
+      step2Caption:
+        "Partidas, impuesto, total — listo antes de volver a la camioneta.",
+      step3Title: "Firman ahí mismo",
+      step3Caption:
+        "El cliente firma en tu teléfono o desde un enlace por mensaje. El documento se bloquea con fecha y hora.",
+      step4Title: "Factura, cobra, listo",
+      step4Caption: "Registra el pago y el recibo se escribe solo.",
+      step5Title: "¿Cliente que prefiere inglés? Un toque.",
+      step5Caption:
+        "Cambia cualquier documento de idioma — firman papeleo que de verdad pueden leer.",
+    },
+    bilingual: {
+      badge: "EN · ES",
+      title: "Habla el idioma de tu cliente",
+      body: "Cada propuesta, factura y página de firma sale en inglés o español — tú eliges por documento. El cliente firma lo que puede leer; tú guardas un solo registro limpio.",
+      captionEn: "La misma propuesta en inglés",
+      captionEs: "La misma propuesta en español",
+    },
+    pricing: {
+      title: "Precios simples",
+      body: "Empieza gratis hoy. Pro llega después con un precio mensual simple — los primeros usuarios se enteran primero.",
+      freeName: "Starter",
+      freePrice: "$0",
+      freePeriod: "gratis durante el acceso anticipado",
+      freeBullet1: "Clientes y trabajos ilimitados",
+      freeBullet2: "Propuestas, facturas y recibos",
+      freeBullet3: "Firma en persona y a distancia",
+      freeBullet4: "Documentos en inglés y español",
+      freeCta: "Empieza gratis",
+      proName: "Pro",
+      proPrice: "$19",
+      proPeriod: "por mes",
+      proBadge: "Próximamente",
+      proBullet1: "Todo lo de Starter",
+      proBullet2: "Pagos con tarjeta en línea",
+      proBullet3: "Comparación de precios de materiales",
+      proBullet4: "Soporte prioritario",
+      proBullet5: "Acceso anticipado a funciones nuevas",
+      proCta: "Empieza gratis hoy",
+    },
+    faq: {
+      title: "Preguntas, respondidas",
+      q1: "¿Las firmas son legalmente válidas?",
+      a1: "Builtproof captura la firma dibujada del cliente con fecha y hora, y después bloquea el documento — el tipo de registro claro y por escrito que pesa en una disputa de pago. (Para asesoría sobre tu situación específica, consulta a un abogado en tu estado.)",
+      q2: "¿Funciona en mi teléfono?",
+      a2: "Sí — Builtproof está hecho primero para el teléfono. Maneja todo desde la camioneta: propuestas, firmas, facturas, fotos. También funciona en tableta y computadora, sin instalar nada.",
+      q3: "¿Y si mi cliente prefiere inglés?",
+      a3: "Integrado. Cada documento y página de firma puede salir en inglés o español — eliges por documento, y tu propia pantalla queda en el idioma que prefieras.",
+      q4: "¿Cuánto cuesta?",
+      a4: "Todo es gratis mientras Builtproof está en acceso anticipado. Las funciones Pro (como pagos con tarjeta en línea) tendrán un precio mensual simple más adelante — los primeros usuarios se enteran primero.",
+      q5: "¿Mis clientes pueden firmar sin la app?",
+      a5: "Sí. Envía un enlace de firma por mensaje o correo — lo abren en su navegador, leen el documento y firman. Sin descargas, sin cuenta.",
+      q6: "¿Qué pasa con mis datos si me voy?",
+      a6: "Es tu negocio. Descarga tus documentos en PDF cuando quieras — incluidas las copias firmadas.",
+    },
+    cta: {
+      title: "Gana el próximo trabajo antes de salir de la entrada",
+      body: "Configúralo en un minuto. Envía una propuesta desde la camioneta. Recibe la firma antes de la cena.",
+      button: "Empieza gratis",
+      note: "Gratis durante el acceso anticipado. Sin tarjeta de crédito.",
+    },
   },
   signControls: {
     signed: "Firmado",

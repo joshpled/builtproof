@@ -1,4 +1,5 @@
-import { Wrench, FileWarning, ShieldCheck } from "lucide-react";
+import { FileWarning, ShieldCheck } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import type { DocType } from "@/lib/constants";
@@ -14,11 +15,8 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-bg">
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex h-14 max-w-2xl items-center gap-2 px-4">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[--radius] bg-charcoal text-accent">
-            <Wrench size={18} />
-          </span>
-          <span className="font-extrabold tracking-tight">Builtproof</span>
+        <div className="mx-auto flex h-14 max-w-2xl items-center px-4">
+          <Logo textClassName="text-base" />
         </div>
       </header>
       <main className="mx-auto max-w-2xl px-4 py-8">{children}</main>

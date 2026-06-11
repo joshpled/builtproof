@@ -1,16 +1,22 @@
 @import "tailwindcss";
 
-/* Builtproof — Industrial theme: charcoal + safety orange */
+/* Builtproof — charcoal + electric orange. Light app interior; marketing/auth
+   flip to dark via the .theme-dark variable scope below. */
 @theme {
   --color-charcoal: #27272a;
   --color-charcoal-fg: #fafaf9;
   --color-steel: #52525b;
-  --color-accent: #ea580c;
-  --color-accent-hover: #c2410c;
-  --color-accent-fg: #ffffff;
+  --color-accent: #ff5a1f;
+  --color-accent-hover: #e64d12;
+  /* Dark text on the hot orange: 6.3:1 (white on it is only 3.1:1). */
+  --color-accent-fg: #1a0c05;
+  --color-accent-glow: color-mix(in oklab, #ff5a1f 35%, transparent);
+  /* Theme-invariant "device chrome" black: logo chip, mockup bezels/frames. */
+  --color-chrome: #0f0f10;
 
   --color-bg: #fafaf9;
   --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
   --color-ink: #1c1917;
   --color-muted: #78716c;
   --color-border: #e7e5e4;
@@ -34,10 +40,62 @@
   --text-3xl: 2.25rem; /* 36px */
   --text-4xl: 2.75rem; /* 44px — above 3xl so heading hierarchy holds */
   --text-5xl: 3.5rem; /* 56px */
+  --text-6xl: 4.25rem; /* 68px — marketing hero only */
+
+  --animate-fade-in-up: fade-in-up 0.6s cubic-bezier(0.21, 0.6, 0.35, 1) both;
+  --animate-fade-in: fade-in 0.5s ease-out both;
+  --animate-scale-in: scale-in 0.4s cubic-bezier(0.21, 0.6, 0.35, 1) both;
+
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Dark scope for marketing + auth. Tailwind v4 utilities resolve var() at the
+   use site (same trick as the mobile type remap below), so everything inside a
+   .theme-dark wrapper flips automatically — components must use semantic
+   tokens (bg/surface/ink/muted/border), never bg-white/bg-charcoal literals. */
+.theme-dark {
+  color-scheme: dark;
+  --color-bg: #0a0a0b;
+  --color-surface: #141416;
+  --color-surface-raised: #1c1c1f;
+  --color-ink: #f5f5f4;
+  --color-muted: #a1a1aa;
+  --color-border: #27272a;
 }
 
 * {
   border-color: var(--color-border);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -62,6 +120,7 @@ body {
     --text-3xl: 1.5rem; /* 24px */
     --text-4xl: 1.75rem; /* 28px */
     --text-5xl: 2.25rem; /* 36px */
+    --text-6xl: 2.5rem; /* 40px */
   }
   body {
     font-size: 0.75rem; /* 12px on mobile */
@@ -79,4 +138,52 @@ body {
   font-weight: 600;
   font-size: 0.8125rem; /* 13px — readable uppercase label */
   color: var(--color-muted);
+}
+
+/* Marketing glows — layered radial accents on the dark theme */
+.bg-hero-glow {
+  background-image:
+    radial-gradient(
+      640px 420px at 18% -10%,
+      color-mix(in oklab, var(--color-accent) 16%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      720px 480px at 85% 0%,
+      color-mix(in oklab, var(--color-accent) 9%, transparent),
+      transparent 60%
+    );
+}
+.bg-section-glow {
+  background-image: radial-gradient(
+    560px 360px at 50% 0%,
+    color-mix(in oklab, var(--color-accent) 8%, transparent),
+    transparent 70%
+  );
+}
+.text-gradient-accent {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-accent) 0%,
+    #ffa067 60%,
+    var(--color-accent) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Accessibility: collapse all CSS animation/transition for reduced-motion
+   users (Motion components bail out separately via useReducedMotion). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

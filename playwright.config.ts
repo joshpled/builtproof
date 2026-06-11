@@ -4,6 +4,10 @@ import { loadEnvConfig } from "@next/env";
 // Reads .env.local (E2E_EMAIL / E2E_PASSWORD, Supabase keys) — @next/env ships with next.
 loadEnvConfig(process.cwd());
 
+// Logged-out specs: run in `public` (fresh context) and NOWHERE else — the
+// same regex feeds testMatch and testIgnore so the projects stay complements.
+const PUBLIC_SPECS = /(landing|demo)\.spec\.ts/;
+
 export default defineConfig({
   testDir: "./e2e",
   // Shared Supabase instance: serial execution avoids cross-test data races.
@@ -16,7 +20,13 @@ export default defineConfig({
   projects: [
     { name: "setup", testMatch: /auth\.setup\.ts/ },
     {
+      name: "public",
+      testMatch: PUBLIC_SPECS,
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
       name: "chromium",
+      testIgnore: PUBLIC_SPECS,
       use: { ...devices["Desktop Chrome"], storageState: "e2e/.auth/user.json" },
       dependencies: ["setup"],
     },
