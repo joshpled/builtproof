@@ -1,10 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
+import { isDemoSession } from "@/lib/demo";
 
 export async function updateOrg(formData: FormData) {
+  if (await isDemoSession()) redirect("/settings");
   const profile = await getProfile();
   if (!profile) throw new Error("Not signed in");
   const supabase = await createClient();

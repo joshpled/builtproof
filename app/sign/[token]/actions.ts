@@ -7,6 +7,7 @@ import type { ErrorCode } from "@/lib/i18n/error-codes";
 // Map the DB function's raised messages to localizable error codes. The public
 // signing page renders in the document's language, so it can't show raw English.
 function codeForDbError(message: string): ErrorCode {
+  if (message.includes("demo read-only")) return "demoReadOnly";
   if (message.includes("expired")) return "linkExpired";
   if (message.includes("invalid token")) return "invalidLink";
   if (message.includes("already signed")) return "alreadySigned";

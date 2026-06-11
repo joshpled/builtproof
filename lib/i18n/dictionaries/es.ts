@@ -533,5 +533,11 @@ export const es: Messages = {
     linkExpired: "Este enlace de firma expiró. Pide uno nuevo al remitente.",
     invalidLink: "Este enlace de firma no es válido. Pide uno nuevo al remitente.",
     emptyDocument: "Este documento aún no tiene líneas. Agrega al menos una antes de enviar o firmar.",
+    demoReadOnly: "Esta es una demo en vivo — los cambios están desactivados. Empieza gratis para manejar tu propio negocio aquí.",
+  },
+  demo: {
+    banner: "Estás explorando la demo en vivo. Mira todo — los cambios están desactivados.",
+    bannerCta: "Empieza gratis",
+    tryDemo: "Prueba la demo en vivo",
   },
 };

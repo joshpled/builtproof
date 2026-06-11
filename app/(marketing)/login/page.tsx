@@ -3,6 +3,7 @@
 import { Suspense, useActionState } from "react";
 import Link from "next/link";
 import { signIn, signInWithGoogle } from "@/app/auth/actions";
+import { startDemo } from "@/app/(marketing)/demo-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -65,6 +66,16 @@ export default function LoginPage() {
           {d.auth.startFree}
         </Link>
       </p>
+      {process.env.NEXT_PUBLIC_DEMO_ENABLED === "true" && (
+        <form action={startDemo} className="mt-2 text-center">
+          <button
+            type="submit"
+            className="text-sm font-semibold text-muted underline-offset-4 hover:text-ink hover:underline"
+          >
+            {d.demo.tryDemo}
+          </button>
+        </form>
+      )}
     </div>
   );
 }

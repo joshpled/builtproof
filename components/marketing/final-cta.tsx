@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MonitorPlay } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getDict } from "@/lib/i18n/server";
+import { startDemo } from "@/app/(marketing)/demo-actions";
+import { demoEnabled } from "@/lib/demo";
 import { Reveal } from "./reveal";
 
 export async function FinalCta() {
@@ -16,12 +18,22 @@ export async function FinalCta() {
             <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-6">
               <h2 className="text-3xl font-extrabold tracking-tight md:text-5xl">{c.title}</h2>
               <p className="text-lg text-muted">{c.body}</p>
-              <Link href="/signup">
-                <Button size="lg" className="shadow-[0_0_36px_var(--color-accent-glow)]">
-                  {c.button}
-                  <ArrowRight size={18} />
-                </Button>
-              </Link>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Link href="/signup">
+                  <Button size="lg" className="shadow-[0_0_36px_var(--color-accent-glow)]">
+                    {c.button}
+                    <ArrowRight size={18} />
+                  </Button>
+                </Link>
+                {demoEnabled() && (
+                  <form action={startDemo}>
+                    <Button size="lg" variant="outline">
+                      <MonitorPlay size={18} />
+                      {d.demo.tryDemo}
+                    </Button>
+                  </form>
+                )}
+              </div>
               <p className="text-sm text-muted">{c.note}</p>
             </div>
           </div>

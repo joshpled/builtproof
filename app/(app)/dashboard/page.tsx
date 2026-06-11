@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/page-header";
 import { PinNudge } from "@/components/pin-nudge";
 import { AnimatedStat } from "@/components/animated-stat";
 import { formatDate } from "@/lib/utils";
+import { isDemoSession } from "@/lib/demo";
 import { getDict, getLocale } from "@/lib/i18n/server";
 import { t } from "@/lib/i18n/t";
 import type { JobStatus } from "@/lib/constants";
@@ -59,7 +60,7 @@ export default async function DashboardPage() {
         subtitle={profile?.orgs.name}
       />
 
-      {!hasPin && <PinNudge />}
+      {!hasPin && !(await isDemoSession()) && <PinNudge />}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map(({ label, value, format, icon: Icon, href }, i) => (

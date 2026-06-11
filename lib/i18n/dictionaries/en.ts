@@ -533,6 +533,12 @@ export const en = {
     linkExpired: "This signing link has expired. Ask the sender for a new one.",
     invalidLink: "This signing link is invalid. Ask the sender for a new one.",
     emptyDocument: "This document has no line items yet. Add at least one before sending or signing.",
+    demoReadOnly: "This is a live demo — changes are turned off. Start free to run your own business here.",
+  },
+  demo: {
+    banner: "You're exploring the live demo. Look around — changes are off.",
+    bannerCta: "Start free",
+    tryDemo: "Try the live demo",
   },
 };
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
+import { isDemoSession } from "@/lib/demo";
 import { siteOrigin } from "@/lib/site-url";
 import { defaultLocale, isLocale } from "@/lib/i18n/config";
 import type { ActionError } from "@/lib/i18n/error-codes";
@@ -16,6 +17,7 @@ export type LineItemInput = {
 };
 
 export async function createDocument(jobId: string, type: DocType) {
+  if (await isDemoSession()) redirect(`/jobs/${jobId}`);
   const profile = await getProfile();
   if (!profile) redirect("/login");
   const supabase = await createClient();
@@ -44,6 +46,7 @@ export async function saveDocument(
 ) {
   const profile = await getProfile();
   if (!profile) redirect("/login");
+  if (await isDemoSession()) return { error: "demoReadOnly" } satisfies ActionError;
   const supabase = await createClient();
 
   // Signed documents are locked — content can't change once there's a signature.
@@ -120,6 +123,7 @@ export async function saveDocument(
 export async function setDocumentLang(id: string, lang: string) {
   const profile = await getProfile();
   if (!profile) redirect("/login");
+  if (await isDemoSession()) return { error: "demoReadOnly" } satisfies ActionError;
   if (!isLocale(lang)) return { error: "unsupportedLanguage" } satisfies ActionError;
   const supabase = await createClient();
 
@@ -133,9 +137,10 @@ export async function setDocumentLang(id: string, lang: string) {
 export async function recordPayment(formData: FormData) {
   const profile = await getProfile();
   if (!profile) redirect("/login");
+  const document_id = String(formData.get("document_id"));
+  if (await isDemoSession()) redirect(`/documents/${document_id}`);
   const supabase = await createClient();
 
-  const document_id = String(formData.get("document_id"));
   const rawAmount = Number(formData.get("amount"));
   const method = String(formData.get("method"));
 
@@ -182,6 +187,7 @@ export async function recordPayment(formData: FormData) {
 }
 
 export async function deleteDocument(id: string, jobId: string) {
+  if (await isDemoSession()) redirect(`/documents/${id}`);
   const supabase = await createClient();
 
   // Signed documents are legal records — never deletable (UI also hides the button).
@@ -216,6 +222,7 @@ export async function signInPerson(
 ) {
   const profile = await getProfile();
   if (!profile) redirect("/login");
+  if (await isDemoSession()) return { error: "demoReadOnly" } satisfies ActionError;
   if (!signerName.trim() || !imageDataUrl) {
     return { error: "nameSignatureRequired" } satisfies ActionError;
   }
@@ -259,6 +266,7 @@ export async function signInPerson(
 export async function createSignToken(id: string) {
   const profile = await getProfile();
   if (!profile) redirect("/login");
+  if (await isDemoSession()) return { error: "demoReadOnly" } satisfies ActionError;
   const supabase = await createClient();
 
   const { data: doc } = await supabase
