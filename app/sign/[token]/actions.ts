@@ -10,6 +10,7 @@ function codeForDbError(message: string): ErrorCode {
   if (message.includes("expired")) return "linkExpired";
   if (message.includes("invalid token")) return "invalidLink";
   if (message.includes("already signed")) return "alreadySigned";
+  if (message.includes("empty document")) return "emptyDocument";
   if (message.includes("name required")) return "nameSignatureRequired";
   if (message.includes("signature image")) return "invalidSignatureImage";
   return "generic";
