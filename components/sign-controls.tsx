@@ -21,6 +21,7 @@ export function SignControls({
   signerName,
   signerMethod,
   docLang = defaultLocale,
+  isEmpty = false,
 }: {
   docId: string;
   signedAt: string | null;
@@ -28,6 +29,8 @@ export function SignControls({
   signerMethod: string | null;
   // Language the customer-facing signing page renders in.
   docLang?: Locale;
+  // No line items yet — sending/signing is blocked (server enforces it too).
+  isEmpty?: boolean;
 }) {
   const d = useDict();
   const uiLocale = useLocale();
@@ -154,13 +157,14 @@ export function SignControls({
     <div className="rounded-[--radius] border border-border bg-surface p-4">
       <p className="label-industrial mb-3">{d.signControls.signature}</p>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => setModalOpen(true)}>
+        <Button size="sm" onClick={() => setModalOpen(true)} disabled={isEmpty}>
           <PenLine size={16} /> {d.signControls.signInPerson}
         </Button>
-        <Button size="sm" variant="dark" onClick={makeLink} disabled={pending}>
+        <Button size="sm" variant="dark" onClick={makeLink} disabled={pending || isEmpty}>
           <Send size={16} /> {d.signControls.sendForSignature}
         </Button>
       </div>
+      {isEmpty && <p className="mt-2 text-sm text-muted">{d.signControls.emptyHint}</p>}
 
       {link && (
         <div className="mt-3">

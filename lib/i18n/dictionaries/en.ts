@@ -327,6 +327,7 @@ export const en = {
     signature: "Signature",
     signInPerson: "Sign in person",
     sendForSignature: "Send for signature",
+    emptyHint: "Add at least one line item to send or sign.",
     shareableLink: "Shareable signing link",
     copyLink: "Copy link",
     shareLink: "Share link",
@@ -431,6 +432,7 @@ export const en = {
     pinDigits: "PIN must be 4 to 8 digits.",
     linkExpired: "This signing link has expired. Ask the sender for a new one.",
     invalidLink: "This signing link is invalid. Ask the sender for a new one.",
+    emptyDocument: "This document has no line items yet. Add at least one before sending or signing.",
   },
 };
 

@@ -329,6 +329,7 @@ export const es: Messages = {
     signature: "Firma",
     signInPerson: "Firmar en persona",
     sendForSignature: "Enviar para firma",
+    emptyHint: "Agrega al menos una línea para enviar o firmar.",
     shareableLink: "Enlace de firma para compartir",
     copyLink: "Copiar enlace",
     shareLink: "Compartir enlace",
@@ -431,5 +432,6 @@ export const es: Messages = {
     pinDigits: "El PIN debe tener de 4 a 8 dígitos.",
     linkExpired: "Este enlace de firma expiró. Pide uno nuevo al remitente.",
     invalidLink: "Este enlace de firma no es válido. Pide uno nuevo al remitente.",
+    emptyDocument: "Este documento aún no tiene líneas. Agrega al menos una antes de enviar o firmar.",
   },
 };

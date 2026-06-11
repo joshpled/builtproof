@@ -202,6 +202,12 @@ export async function deleteDocument(id: string, jobId: string) {
   redirect(`/jobs/${jobId}`);
 }
 
+// A document with no line items must not be sent or signed — there is nothing
+// to agree to. PostgREST returns the `line_items(count)` aggregate as [{ count }].
+function isEmptyDocument(lineItems: { count: number }[] | null): boolean {
+  return (lineItems?.[0]?.count ?? 0) === 0;
+}
+
 // In-person signing — handyman's device, customer signs on screen.
 export async function signInPerson(
   id: string,
@@ -220,11 +226,14 @@ export async function signInPerson(
 
   const { data: doc } = await supabase
     .from("documents")
-    .select("id, status, signed_at")
+    .select("id, status, signed_at, line_items(count)")
     .eq("id", id)
     .single();
   if (!doc) return { error: "documentNotFound" } satisfies ActionError;
   if (doc.signed_at) return { error: "alreadySigned" } satisfies ActionError;
+  if (isEmptyDocument(doc.line_items)) {
+    return { error: "emptyDocument" } satisfies ActionError;
+  }
 
   const { error } = await supabase.from("signatures").insert({
     org_id: profile.org_id,
@@ -254,10 +263,14 @@ export async function createSignToken(id: string) {
 
   const { data: doc } = await supabase
     .from("documents")
-    .select("sign_token, status, signed_at")
+    .select("sign_token, status, signed_at, line_items(count)")
     .eq("id", id)
     .single();
   if (!doc) return { error: "documentNotFound" } satisfies ActionError;
+  if (doc.signed_at) return { error: "alreadySigned" } satisfies ActionError;
+  if (isEmptyDocument(doc.line_items)) {
+    return { error: "emptyDocument" } satisfies ActionError;
+  }
 
   let token = doc.sign_token as string | null;
   if (!token) {
