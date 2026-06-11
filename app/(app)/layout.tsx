@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { Wrench, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
+import { BrandMark, Logo } from "@/components/brand/logo";
 import { getProfile } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { isUnlocked, isFullAuthValid } from "@/lib/pin-lock";
@@ -39,13 +40,11 @@ export default async function AppLayout({
       {hasPin && <UnlockKeepalive />}
       {/* Sidebar (desktop) — stays put while content scrolls */}
       <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto bg-charcoal p-4 md:flex">
-        <div className="mb-6 flex items-center gap-2 px-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[--radius] bg-surface/10 text-accent">
-            <Wrench size={18} />
-          </span>
-          <span className="text-xl font-extrabold tracking-tight text-charcoal-fg">
-            Builtproof
-          </span>
+        <div className="mb-6 px-2">
+          <Logo
+            chipClassName="bg-surface/10"
+            textClassName="text-xl text-charcoal-fg"
+          />
         </div>
         <nav className="flex flex-1 flex-col gap-1">
           <AppNav />
@@ -70,7 +69,7 @@ export default async function AppLayout({
       <div className="flex w-full min-w-0 flex-col overflow-hidden">
         <header className="flex shrink-0 items-center justify-between border-b border-border bg-charcoal px-4 py-3 md:hidden">
           <span className="flex items-center gap-2 text-charcoal-fg">
-            <Wrench size={18} className="text-accent" />
+            <BrandMark className="h-[18px] w-[18px] text-accent" />
             <span className="font-extrabold">Builtproof</span>
           </span>
           <div className="flex items-center gap-3 text-charcoal-fg">

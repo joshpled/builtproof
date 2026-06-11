@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getDict, getLocale } from "@/lib/i18n/server";
+import { siteOrigin } from "@/lib/site-url";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,6 +18,9 @@ const geistMono = Geist_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   const d = await getDict();
   return {
+    // Request-derived origin so OG/twitter URLs point at THIS deployment
+    // (preview or prod), not a static env var. See lib/site-url.ts.
+    metadataBase: new URL(await siteOrigin()),
     title: d.meta.title,
     description: d.meta.description,
     // The app ships its own translations; machine translation would garble the

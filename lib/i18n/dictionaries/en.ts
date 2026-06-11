@@ -2,9 +2,9 @@
 // other locale file must satisfy it — a missing or extra key fails `next build`.
 export const en = {
   meta: {
-    title: "Builtproof — Proposals, Invoices & Receipts for the Trades",
+    title: "Builtproof — Look pro. Win more jobs.",
     description:
-      "Run your handyman business: track customers and jobs, send proposals, invoices and receipts, collect payments, and keep signed records in one place.",
+      "Polished proposals, on-the-spot signatures, and invoices that get paid — all from your phone, in English and Spanish. Built for handymen and the trades.",
   },
   common: {
     save: "Save",
@@ -286,39 +286,137 @@ export const en = {
     errorRetry: "Save failed — retry",
   },
   marketing: {
-    forTrades: "For handymen & the trades",
-    heroTitlePre: "Proposals, invoices, and receipts —",
-    heroTitleAccent: "built proof.",
-    heroBody:
-      "Track customers and jobs, send professional paperwork, collect payment, and keep a signed record of every deal. One app. Phone, tablet, and web.",
-    noCreditCard: "No credit card required.",
-    featuresTitle: "Everything your back office needs",
-    featuresBody:
-      "Stop juggling notebooks, texts, and spreadsheets. Run the whole job from one place.",
-    featCrmTitle: "Customer CRM",
-    featCrmBody:
-      "Phone numbers, addresses, notes and full job history for every client — repeat work is one tap away.",
-    featPipelineTitle: "Job pipeline",
-    featPipelineBody:
-      "See every job's status from lead to paid. Know exactly where each project stands.",
-    featDocsTitle: "Proposals, invoices & receipts",
-    featDocsBody:
-      "Build line-item documents in seconds and hand the customer a clean PDF.",
-    featPayTitle: "Get paid",
-    featPayBody:
-      "Send a payment link or log cash — every dollar tracked against the invoice.",
-    featSignTitle: "Signed records",
-    featSignBody:
-      "Customers sign on-device so you always have a true copy to fall back on.",
-    featVaultTitle: "File vault",
-    featVaultBody:
-      "Photos, contracts and receipts stored safely against each job, forever.",
-    howTitle: "From handshake to paid",
-    step1: "Add the customer and their job",
-    step2: "Send a proposal — they accept and sign",
-    step3: "Invoice it, collect payment, log the receipt",
-    ctaTitle: "Ready to look like the pro you are?",
-    ctaBody: "Set up your business in under a minute and send your first proposal today.",
+    nav: {
+      features: "Features",
+      demo: "Demo",
+      pricing: "Pricing",
+      faq: "FAQ",
+    },
+    hero: {
+      badge: "Built for handymen & the trades",
+      title1: "Look pro.",
+      title2: "Win more jobs.",
+      body: "Polished proposals, on-the-spot signatures, and invoices that get paid — all from the phone in your pocket. Builtproof makes a one-person shop look like an established company.",
+      ctaPrimary: "Start free",
+      ctaSecondary: "See it in action",
+      note: "Free to start. No credit card.",
+      point1: "Signed, time-stamped record of every job",
+      point2: "English & Spanish built in",
+      point3: "Works on phone, tablet, and web",
+    },
+    mockup: {
+      proposal: "Proposal",
+      invoice: "Invoice",
+      job: "Bathroom remodel",
+      line1: "Demo & prep work",
+      line2: "Tile shower walls",
+      line3: "Install new vanity",
+      subtotal: "Subtotal",
+      tax: "Tax",
+      total: "Total",
+      sendForSignature: "Send for signature",
+      statusSent: "Sent",
+      signToApprove: "Sign to approve",
+      signedBadge: "Signed",
+      paidBadge: "Paid",
+      paymentReceived: "Payment received",
+      sceneProposal: "Build the proposal on site",
+      sceneSign: "Customer signs on the spot",
+      scenePaid: "Invoice it — and get paid",
+    },
+    features: {
+      title: "Run the whole job from your pocket",
+      body: "Customers, paperwork, signatures, money — one app instead of a notebook, a text thread, and a spreadsheet.",
+      crmTitle: "Every customer, one tap away",
+      crmBody:
+        "Numbers, addresses, notes, and full job history — repeat work finds you.",
+      pipelineTitle: "Know where every job stands",
+      pipelineBody:
+        "Lead, quoted, scheduled, paid — a color-coded board of your whole business.",
+      docsTitle: "Paperwork that wins the job",
+      docsBody:
+        "Line-item proposals and invoices that look like a big outfit sent them. Clean PDF, your name on it.",
+      payTitle: "Get paid without chasing",
+      payBody:
+        "Log cash or card against every invoice and watch the balance hit zero.",
+      signTitle: "Signed proof, every time",
+      signBody:
+        "Customers sign on your phone or from a link. Time-stamped, locked, yours forever.",
+      vaultTitle: "Every photo and file, kept",
+      vaultBody:
+        "Before-and-after photos, contracts, receipts — attached to the job, not lost in your camera roll.",
+    },
+    tour: {
+      title: "See how a job flows",
+      body: "Step through a real job — from the first knock to money in the bank.",
+      stepOf: "Step {current} of {total}",
+      prev: "Back",
+      next: "Next",
+      step1Title: "Your day at a glance",
+      step1Caption:
+        "Open jobs, outstanding money, and what's next — the dashboard keeps score for you.",
+      step2Title: "Build the proposal on site",
+      step2Caption:
+        "Line items, tax, total — done before you're back in the truck.",
+      step3Title: "They sign right there",
+      step3Caption:
+        "The customer signs on your phone or from a text link. The document locks with a time stamp.",
+      step4Title: "Invoice, collect, done",
+      step4Caption: "Record the payment and the receipt writes itself.",
+      step5Title: "Spanish-speaking customer? One tap.",
+      step5Caption:
+        "Flip any document to Spanish — they sign paperwork they can actually read.",
+    },
+    bilingual: {
+      badge: "EN · ES",
+      title: "Speak your customer's language",
+      body: "Every proposal, invoice, and signing page goes out in English or Spanish — you choose per document. Customers sign what they can read; you keep one clean record.",
+      captionEn: "Same proposal in English",
+      captionEs: "Same proposal in Spanish",
+    },
+    pricing: {
+      title: "Simple pricing",
+      body: "Start free today. Pro lands later with a simple monthly price — early users hear about it first.",
+      freeName: "Starter",
+      freePrice: "$0",
+      freePeriod: "free while in early access",
+      freeBullet1: "Unlimited customers & jobs",
+      freeBullet2: "Proposals, invoices & receipts",
+      freeBullet3: "On-device & remote signing",
+      freeBullet4: "English & Spanish documents",
+      freeCta: "Start free",
+      proName: "Pro",
+      proPrice: "$19",
+      proPeriod: "per month",
+      proBadge: "Coming soon",
+      proBullet1: "Everything in Starter",
+      proBullet2: "Online card payments",
+      proBullet3: "Materials price comparison",
+      proBullet4: "Priority support",
+      proBullet5: "Early access to new features",
+      proCta: "Start free today",
+    },
+    faq: {
+      title: "Questions, answered",
+      q1: "Are the signatures legally binding?",
+      a1: "Builtproof captures the customer's drawn signature with a time stamp and locks the document afterward — the kind of clear written record that holds up in a payment dispute. (For advice on your specific situation, ask a lawyer in your state.)",
+      q2: "Does it work on my phone?",
+      a2: "Yes — Builtproof is built phone-first. Run everything from the truck: proposals, signatures, invoices, photos. Tablet and computer work too, nothing to install.",
+      q3: "My customers speak Spanish. Does that work?",
+      a3: "Built in. Every document and signing page can go out in English or Spanish — you pick per document, and your own screen stays in whichever language you prefer.",
+      q4: "What does it cost?",
+      a4: "Everything is free while Builtproof is in early access. Pro features (like online card payments) will have a simple monthly price later — early users hear first.",
+      q5: "Can customers sign without the app?",
+      a5: "Yes. Send a signing link by text or email — they open it in their browser, read the document, and sign. No download, no account.",
+      q6: "What happens to my data if I leave?",
+      a6: "It's your business. Download your documents as PDFs anytime — signed copies included.",
+    },
+    cta: {
+      title: "Win the next job before you leave the driveway",
+      body: "Set up in a minute. Send a proposal from the truck. Get it signed before dinner.",
+      button: "Start free",
+      note: "Free while in early access. No credit card.",
+    },
   },
   signControls: {
     signed: "Signed",

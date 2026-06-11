@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { GoogleIcon } from "@/components/google-icon";
 import { LoginNotice } from "@/components/login-notice";
-import { Wrench } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
 import { useDict } from "@/lib/i18n/client";
 
 export default function LoginPage() {
@@ -18,14 +18,11 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto flex min-h-[80vh] w-full max-w-md flex-col justify-center px-4">
-      <Link href="/" className="mb-8 flex items-center gap-2 self-center">
-        <span className="flex h-9 w-9 items-center justify-center rounded-[--radius] bg-charcoal text-accent">
-          <Wrench size={20} />
-        </span>
-        <span className="text-xl font-extrabold tracking-tight">Builtproof</span>
+      <Link href="/" className="mb-8 self-center">
+        <Logo chipClassName="h-9 w-9" textClassName="text-xl" />
       </Link>
 
-      <div className="rounded-[--radius] border border-border bg-surface p-6 shadow-sm">
+      <div className="rounded-xl border border-border bg-surface p-6 shadow-[0_0_48px_var(--color-accent-glow)]">
         <h1 className="text-2xl font-bold">{d.auth.signIn}</h1>
         <p className="mt-1 text-sm text-muted">{d.auth.welcomeBack}</p>
 
