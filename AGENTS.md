@@ -27,3 +27,4 @@ Run `/ship` (the project skill in `.claude/skills/ship/`) to walk this checklist
 4. **i18n holds**: every user-facing string in BOTH `en.ts` and `es.ts` (enforced by `tsc` and `lib/i18n/dictionaries/parity.test.ts`, which also checks `{placeholder}` sets match).
 5. **Run the `/code-review` skill on the diff** and address findings before pushing.
 6. Then the usual flow: branch → push → Vercel preview → PR → squash merge. CI (`.github/workflows/ci.yml`) re-runs lint/typecheck/unit tests on the PR; e2e runs on `main` pushes and manual dispatch.
+7. **Ready-for-clear wrap-up** (after the preview is checked AND the PR is merged): sync `main` + delete the merged branch, then update memory (`followups-backlog.md` shipped/deferred, `builtproof-project.md` infra/migrations/decisions, `MEMORY.md` index) so nothing important lives only in the chat. `/ship` step 6 walks this; do it before `/clear`.

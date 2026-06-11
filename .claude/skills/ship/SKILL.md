@@ -41,3 +41,12 @@ End with a short pass/fail table:
 | code review | ✅ clean / N findings (M fixed, K deferred) |
 
 Then list anything still blocking the PR. If everything passes, say it's ready for branch → push → Vercel preview → PR → squash merge.
+
+## 6. Ready-for-clear wrap-up (after the feature is fully done)
+
+Run this once the preview has been checked AND the PR is squash-merged to `main` — it leaves the repo + memory in a state where `/clear` loses nothing.
+
+1. **Sync `main`**: `git checkout main && git pull`, confirm HEAD is the squash-merge commit and `git status` is clean. Delete the merged feature branch (local + remote) if it lingers.
+2. **Update memory** (in `~/.claude/projects/-Users-joshpled-Desktop-handyman/memory/`): move the shipped item from "open/in-progress" to "SHIPPED (PR #N, commit, date)" in `followups-backlog.md`; record any new infra IDs / migrations / locked decisions in `builtproof-project.md`; add any newly deferred review findings to the backlog. Keep `MEMORY.md` index lines in sync.
+3. **Confirm nothing is only-in-context**: any decision, gotcha, or follow-up that exists only in this conversation must be written to a memory file or the backlog before clearing.
+4. Report a one-line "safe to /clear" confirmation (HEAD commit + what was persisted), or list what's still pending.
