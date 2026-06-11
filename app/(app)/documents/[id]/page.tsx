@@ -109,6 +109,7 @@ export default async function DocumentDetailPage({
           signerName={signature?.signer_name ?? null}
           signerMethod={signature?.method ?? null}
           docLang={isLocale(doc.lang) ? doc.lang : "en"}
+          isEmpty={allItems.length === 0}
         />
       </div>
 
