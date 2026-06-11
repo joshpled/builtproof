@@ -72,9 +72,9 @@ export default async function CustomerDetailPage({
               {d.customers.noJobsForCustomer}
             </div>
           ) : (
-            <div className="divide-y divide-border overflow-hidden rounded-(--radius) border border-border bg-surface">
+            <div className="flex flex-col gap-2">
               {jobs.map((j) => (
-                <Link key={j.id} href={`/jobs/${j.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-bg">
+                <Link key={j.id} href={`/jobs/${j.id}`} className="flex items-center justify-between gap-3 rounded-(--radius) border border-border bg-surface p-4 transition-colors hover:border-accent">
                   <div>
                     <p className="font-medium">{j.title}</p>
                     <p className="text-xs text-muted">

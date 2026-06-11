@@ -31,14 +31,14 @@ export default async function CustomersPage() {
           {d.customers.emptyList}
         </div>
       ) : (
-        <div className="divide-y divide-border overflow-hidden rounded-(--radius) border border-border bg-surface">
+        <div className="flex flex-col gap-2">
           {customers.map((c, i) => {
             const jobCount = (c.jobs as unknown as { count: number }[])?.[0]?.count ?? 0;
             return (
               <Link
                 key={c.id}
                 href={`/customers/${c.id}`}
-                className="animate-fade-in-up flex items-center justify-between gap-4 p-4 transition-colors hover:bg-bg"
+                className="animate-fade-in-up flex items-center justify-between gap-4 rounded-(--radius) border border-border bg-surface p-4 transition-colors hover:border-accent"
                 style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}
               >
                 <div className="flex min-w-0 items-center gap-3">
