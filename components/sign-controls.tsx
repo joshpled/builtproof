@@ -66,7 +66,7 @@ export function SignControls({
 
   if (signedAt) {
     return (
-      <div className="rounded-[--radius] border border-success/30 bg-success/5 p-4">
+      <div className="rounded-(--radius) border border-success/30 bg-success/5 p-4">
         <p className="flex items-center gap-2 font-semibold text-success">
           <ShieldCheck size={18} /> {d.signControls.signed}
         </p>
@@ -154,7 +154,7 @@ export function SignControls({
   }
 
   return (
-    <div className="rounded-[--radius] border border-border bg-surface p-4">
+    <div className="rounded-(--radius) border border-border bg-surface p-4">
       <p className="label-industrial mb-3">{d.signControls.signature}</p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={() => setModalOpen(true)} disabled={isEmpty}>
@@ -199,7 +199,7 @@ export function SignControls({
       {/* In-person modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/60 p-4">
-          <div className="w-full max-w-md rounded-[--radius] border border-border bg-surface p-5 shadow-lg">
+          <div className="w-full max-w-md rounded-(--radius) border border-border bg-surface p-5 shadow-lg">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-lg font-bold">{d.signControls.customerSignature}</h3>
               <button onClick={() => setModalOpen(false)} className="text-muted hover:text-ink">

@@ -49,7 +49,7 @@ export function PinLock() {
 
   return (
     <div className="mx-auto flex min-h-svh w-full max-w-sm flex-col justify-center px-4">
-      <div className="rounded-[--radius] border border-border bg-surface p-6">
+      <div className="rounded-(--radius) border border-border bg-surface p-6">
         <Lock size={28} className="text-accent" />
         <h1 className="mt-3 text-xl font-bold">{d.pin.enterYourPin}</h1>
         <p className="mt-1 text-sm text-muted">{d.pin.stillSignedIn}</p>

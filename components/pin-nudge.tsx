@@ -27,7 +27,7 @@ export function PinNudge() {
   if (dismissed || hidden) return null;
 
   return (
-    <div className="mb-6 flex items-center gap-3 rounded-[--radius] border border-accent/30 bg-accent/5 p-4">
+    <div className="mb-6 flex items-center gap-3 rounded-(--radius) border border-accent/30 bg-accent/5 p-4">
       <Lock size={18} className="shrink-0 text-accent" />
       <p className="flex-1 text-sm">
         {d.pin.nudge}{" "}

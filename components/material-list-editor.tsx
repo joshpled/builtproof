@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Plus, Trash2, Save, Printer, ListChecks, ArrowLeft, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -242,7 +243,7 @@ export function MaterialListEditor({
     <div className="space-y-6">
       {/* Context banner — this list lives to fill one document */}
       {document && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-accent/40 bg-accent/10 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-(--radius) border border-accent/40 bg-accent/10 p-4">
           <span className="flex items-center gap-2 text-sm">
             <ListChecks size={18} className="text-accent" />
             <span>
@@ -268,7 +269,7 @@ export function MaterialListEditor({
       )}
 
       {locked && (
-        <div className="flex items-center gap-2 rounded-[--radius] border border-border bg-bg px-4 py-3 text-sm text-muted">
+        <div className="flex items-center gap-2 rounded-(--radius) border border-border bg-bg px-4 py-3 text-sm text-muted">
           <Lock size={16} /> {t(d.materials.lockedNotice, { doc: docName })}
         </div>
       )}
@@ -278,7 +279,7 @@ export function MaterialListEditor({
         className="m-0 space-y-6 border-0 p-0 disabled:opacity-70"
       >
       {/* List meta */}
-      <div className="grid gap-4 rounded-[--radius] border border-border bg-surface p-5 sm:grid-cols-3">
+      <div className="grid gap-4 rounded-(--radius) border border-border bg-surface p-5 sm:grid-cols-3">
         <div className="sm:col-span-1">
           <Label htmlFor="ml-name">{d.materials.listName}</Label>
           <Input
@@ -292,14 +293,13 @@ export function MaterialListEditor({
         </div>
         <div>
           <Label htmlFor="ml-markup">{d.materials.markupPct}</Label>
-          <Input
+          <NumericInput
             id="ml-markup"
-            type="number"
             min={0}
             step="0.1"
             value={Number.isFinite(markup) ? markup : 0}
-            onChange={(e) => {
-              setMarkup(Number(e.target.value));
+            onValueChange={(n) => {
+              setMarkup(n ?? 0);
               setSaved(false);
             }}
           />
@@ -324,11 +324,11 @@ export function MaterialListEditor({
       </div>
 
       {/* Items */}
-      <div className="rounded-[--radius] border border-border bg-surface p-5">
+      <div className="rounded-(--radius) border border-border bg-surface p-5">
         <p className="label-industrial mb-3">{d.materials.materials}</p>
         <div className="space-y-3">
           {rows.map((r, idx) => (
-            <div key={idx} className="rounded-[--radius] border border-border p-3">
+            <div key={idx} className="rounded-(--radius) border border-border p-3">
               <div className="flex items-start gap-2">
                 <div className="flex-1">
                   <MaterialCombobox
@@ -365,13 +365,12 @@ export function MaterialListEditor({
                   value={r.model ?? ""}
                   onChange={(e) => setRow(idx, { model: e.target.value || null })}
                 />
-                <Input
-                  type="number"
+                <NumericInput
                   min={0}
                   step="any"
                   placeholder={d.materials.qty}
                   value={r.qty}
-                  onChange={(e) => setRow(idx, { qty: Number(e.target.value) })}
+                  onValueChange={(n) => setRow(idx, { qty: n ?? 0 })}
                 />
                 <Input
                   placeholder={d.materials.unitPlaceholder}
@@ -401,19 +400,15 @@ export function MaterialListEditor({
               <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
                 <label className="flex items-center gap-1 text-xs text-muted">
                   {d.materials.markupOverride}
-                  <Input
-                    type="number"
+                  <NumericInput
                     min={0}
                     step="0.1"
                     placeholder={String(markup)}
                     className="h-7 w-16 text-right text-xs"
-                    value={r.markupPct ?? ""}
-                    onChange={(e) =>
-                      setRow(idx, {
-                        markupPct:
-                          e.target.value === "" ? null : Number(e.target.value),
-                      })
-                    }
+                    value={r.markupPct}
+                    // 0 is a real override (0% markup), distinct from null = inherit.
+                    format={(v) => (v == null ? "" : String(v))}
+                    onValueChange={(n) => setRow(idx, { markupPct: n })}
                   />
                 </label>
                 <span className="text-sm font-medium">
@@ -429,7 +424,7 @@ export function MaterialListEditor({
       </div>
 
       {/* Summary */}
-      <div className="grid gap-4 rounded-[--radius] border border-border bg-surface p-5 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-(--radius) border border-border bg-surface p-5 sm:grid-cols-2">
         <div className="space-y-1.5 text-sm">
           <div className="flex justify-between">
             <span className="text-muted">{d.materials.materialCost}</span>
@@ -472,7 +467,7 @@ export function MaterialListEditor({
       </div>
 
       {/* Notes */}
-      <div className="rounded-[--radius] border border-border bg-surface p-5">
+      <div className="rounded-(--radius) border border-border bg-surface p-5">
         <Label htmlFor="ml-notes">{d.materials.notes}</Label>
         <Textarea
           id="ml-notes"
@@ -514,7 +509,7 @@ export function MaterialListEditor({
 
       {/* Remove */}
       {!locked && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-border bg-surface p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-(--radius) border border-border bg-surface p-4">
           <p className="text-xs text-muted">
             {t(d.materials.savingUpdatesLine, {
               name: name || d.materials.materials,

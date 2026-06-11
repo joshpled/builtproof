@@ -3,12 +3,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[--radius] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-(--radius) text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:translate-y-px disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
   {
     variants: {
       variant: {
-        primary: "bg-accent text-accent-fg hover:bg-accent-hover",
-        dark: "bg-charcoal text-charcoal-fg hover:bg-steel",
+        primary: "bg-accent text-accent-fg shadow-sm hover:bg-accent-hover",
+        dark: "bg-chrome text-charcoal-fg hover:bg-steel",
         outline: "border border-border bg-surface text-ink hover:bg-bg",
         ghost: "text-ink hover:bg-bg",
         danger: "bg-danger text-white hover:opacity-90",

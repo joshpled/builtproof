@@ -5,7 +5,8 @@ import { getProfile } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/page-header";
 import { PinNudge } from "@/components/pin-nudge";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { AnimatedStat } from "@/components/animated-stat";
+import { formatDate } from "@/lib/utils";
 import { getDict, getLocale } from "@/lib/i18n/server";
 import { t } from "@/lib/i18n/t";
 import type { JobStatus } from "@/lib/constants";
@@ -41,11 +42,11 @@ export default async function DashboardPage() {
   const customerCount = s.customer_count ?? 0;
 
   const stats = [
-    { label: d.dashboard.openJobs, value: String(openJobs), icon: Briefcase, href: "/jobs" },
-    { label: d.dashboard.outstanding, value: formatCurrency(outstanding), icon: Receipt, href: "/jobs" },
-    { label: d.dashboard.collectedMo, value: formatCurrency(collectedThisMonth), icon: DollarSign, href: "/jobs" },
-    { label: d.dashboard.customers, value: String(customerCount ?? 0), icon: Users, href: "/customers" },
-  ];
+    { label: d.dashboard.openJobs, value: openJobs, format: "plain", icon: Briefcase, href: "/jobs" },
+    { label: d.dashboard.outstanding, value: outstanding, format: "currency", icon: Receipt, href: "/jobs" },
+    { label: d.dashboard.collectedMo, value: collectedThisMonth, format: "currency", icon: DollarSign, href: "/jobs" },
+    { label: d.dashboard.customers, value: customerCount ?? 0, format: "plain", icon: Users, href: "/customers" },
+  ] as const;
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -61,20 +62,32 @@ export default async function DashboardPage() {
       {!hasPin && <PinNudge />}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {stats.map(({ label, value, icon: Icon, href }) => (
-          <Link key={label} href={href} className="rounded-[--radius] border border-border bg-surface p-5 hover:border-accent">
+        {stats.map(({ label, value, format, icon: Icon, href }, i) => (
+          <Link
+            key={label}
+            href={href}
+            className="animate-fade-in-up rounded-(--radius) border border-border bg-surface p-5 transition-colors hover:border-accent"
+            style={{ animationDelay: `${i * 70}ms` }}
+          >
             <div className="flex items-center justify-between">
               <span className="label-industrial">{label}</span>
               <Icon size={18} className="text-accent" />
             </div>
-            <p className="mt-2 text-2xl font-extrabold tracking-tight">{value}</p>
+            <p className="mt-2 text-2xl font-extrabold tracking-tight">
+              <AnimatedStat value={value} format={format} />
+            </p>
           </Link>
         ))}
       </div>
 
-      <div className="mt-4 rounded-[--radius] border border-border bg-surface p-5">
+      <div
+        className="animate-fade-in-up mt-4 rounded-(--radius) border border-border bg-surface p-5"
+        style={{ animationDelay: "280ms" }}
+      >
         <p className="label-industrial">{d.dashboard.lifetimeCollected}</p>
-        <p className="mt-1 text-3xl font-extrabold tracking-tight text-success">{formatCurrency(collected)}</p>
+        <p className="mt-1 text-3xl font-extrabold tracking-tight text-success">
+          <AnimatedStat value={collected} format="currency" />
+        </p>
       </div>
 
       <div className="mt-8">
@@ -85,16 +98,21 @@ export default async function DashboardPage() {
           </Link>
         </div>
         {!recent?.length ? (
-          <div className="rounded-[--radius] border border-dashed border-border p-10 text-center text-muted">
+          <div className="rounded-(--radius) border border-dashed border-border p-10 text-center text-muted">
             {d.dashboard.noJobsYet}{" "}
             <Link href="/jobs/new" className="font-semibold text-accent hover:underline">{d.dashboard.createFirstJob}</Link>.
           </div>
         ) : (
-          <div className="divide-y divide-border overflow-hidden rounded-[--radius] border border-border bg-surface">
-            {recent.map((j) => {
+          <div className="divide-y divide-border overflow-hidden rounded-(--radius) border border-border bg-surface">
+            {recent.map((j, i) => {
               const customer = j.customers as unknown as { name: string } | null;
               return (
-                <Link key={j.id} href={`/jobs/${j.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-bg">
+                <Link
+                  key={j.id}
+                  href={`/jobs/${j.id}`}
+                  className="animate-fade-in-up flex items-center justify-between gap-3 p-4 transition-colors hover:bg-bg"
+                  style={{ animationDelay: `${i * 60}ms` }}
+                >
                   <div>
                     <p className="font-medium">{j.title}</p>
                     <p className="text-sm text-muted">{customer?.name ?? "—"} · {formatDate(j.created_at, locale)}</p>

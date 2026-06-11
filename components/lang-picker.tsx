@@ -22,7 +22,7 @@ export function LangPicker({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex overflow-hidden rounded-[--radius] border border-border text-sm font-semibold"
+      className="inline-flex overflow-hidden rounded-(--radius) border border-border text-sm font-semibold"
     >
       {locales.map((l) => (
         <button
@@ -34,7 +34,7 @@ export function LangPicker({
           className={cn(
             "px-3 py-1.5 uppercase transition-colors",
             l === value
-              ? "bg-charcoal text-charcoal-fg"
+              ? "bg-chrome text-charcoal-fg"
               : "bg-surface text-muted hover:text-fg"
           )}
         >

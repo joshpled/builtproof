@@ -7,6 +7,7 @@ import { useAutosave } from "@/lib/use-autosave";
 import { SaveStatusBadge } from "@/components/save-status";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
@@ -160,7 +161,7 @@ export function DocumentEditor({
     <div className="space-y-6">
       <fieldset disabled={locked} className="m-0 space-y-6 border-0 p-0 disabled:opacity-60">
       {/* Line items */}
-      <div className="rounded-[--radius] border border-border bg-surface p-5">
+      <div className="rounded-(--radius) border border-border bg-surface p-5">
         <p className="label-industrial mb-3">{d.documents.lineItems}</p>
         <div className="space-y-2">
           <div className="hidden grid-cols-12 gap-2 text-xs font-semibold uppercase tracking-wide text-muted sm:grid">
@@ -177,21 +178,21 @@ export function DocumentEditor({
                 value={r.description}
                 onChange={(e) => setRow(idx, { description: e.target.value })}
               />
-              <Input
-                type="number"
+              <NumericInput
                 min={0}
                 step="any"
                 className="col-span-4 text-right sm:col-span-2"
+                aria-label={d.pdf.qty}
                 value={r.qty}
-                onChange={(e) => setRow(idx, { qty: Number(e.target.value) })}
+                onValueChange={(n) => setRow(idx, { qty: n ?? 0 })}
               />
-              <Input
-                type="number"
+              <NumericInput
                 min={0}
                 step="0.01"
                 className="col-span-4 text-right sm:col-span-2"
+                aria-label={d.pdf.price}
                 value={r.unitPrice}
-                onChange={(e) => setRow(idx, { unitPrice: Number(e.target.value) })}
+                onValueChange={(n) => setRow(idx, { unitPrice: n ?? 0 })}
               />
               <div className="col-span-3 text-right text-sm font-medium sm:col-span-2">
                 {formatCurrency(Math.round(r.qty * r.unitPrice * 100))}
@@ -207,7 +208,7 @@ export function DocumentEditor({
             </div>
           ))}
           {materialsLine && (
-            <div className="grid grid-cols-12 items-center gap-2 rounded-[--radius] border border-accent/30 bg-accent/10 px-2 py-1.5">
+            <div className="grid grid-cols-12 items-center gap-2 rounded-(--radius) border border-accent/30 bg-accent/10 px-2 py-1.5">
               <div className="col-span-12 sm:col-span-6">
                 <span className="text-sm font-medium">{materialsLine.description}</span>
                 <Link
@@ -240,13 +241,13 @@ export function DocumentEditor({
           </div>
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted">{d.documents.taxDollars}</span>
-            <Input
-              type="number"
+            <NumericInput
               min={0}
               step="0.01"
               className="h-8 w-24 text-right"
+              aria-label={d.documents.taxDollars}
               value={tax}
-              onChange={(e) => { setTax(Number(e.target.value)); setSaved(false); }}
+              onValueChange={(n) => { setTax(n ?? 0); setSaved(false); }}
             />
           </div>
           <div className="flex justify-between border-t border-border pt-2 text-base font-bold">
@@ -257,7 +258,7 @@ export function DocumentEditor({
       </div>
 
       {/* Meta */}
-      <div className="grid gap-4 rounded-[--radius] border border-border bg-surface p-5 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-(--radius) border border-border bg-surface p-5 sm:grid-cols-2">
         <div>
           <Label htmlFor="status">{d.documents.status}</Label>
           <Select id="status" value={status} onChange={(e) => { setStatus(e.target.value as DocStatus); setSaved(false); }}>

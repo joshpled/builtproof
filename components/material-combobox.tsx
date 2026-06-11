@@ -112,7 +112,7 @@ export function MaterialCombobox({
         <ul
           id="material-suggestions"
           role="listbox"
-          className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-[--radius] border border-border bg-surface shadow-lg"
+          className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-(--radius) border border-border bg-surface shadow-lg"
         >
           {hits.map((h, i) => {
             const price = h.last_unit_cost || h.last_hd_price || h.last_lowes_price;

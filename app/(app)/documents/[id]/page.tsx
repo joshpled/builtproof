@@ -157,7 +157,7 @@ export default async function DocumentDetailPage({
       {/* Materials list — collect many items here; bills as one line. No pre-step. */}
       {!doc.signed_at ? (
         materialList ? (
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-accent/40 bg-accent/10 p-5">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-(--radius) border border-accent/40 bg-accent/10 p-5">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/20 text-accent">
                 <ListChecks size={18} />
@@ -182,7 +182,7 @@ export default async function DocumentDetailPage({
         ) : (
           <form
             action={createMaterialListForDocument.bind(null, id)}
-            className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-dashed border-accent/50 bg-accent/5 p-5"
+            className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-(--radius) border border-dashed border-accent/50 bg-accent/5 p-5"
           >
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/15 text-accent">
@@ -200,7 +200,7 @@ export default async function DocumentDetailPage({
         )
       ) : (
         materialList && (
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-border bg-surface p-5">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-(--radius) border border-border bg-surface p-5">
             <p className="text-sm text-muted">
               {d.documents.materialsList} ·{" "}
               {plural(materialCount, {
@@ -219,7 +219,7 @@ export default async function DocumentDetailPage({
       )}
 
       {/* Payments — only meaningful for invoices/receipts, but allowed for all */}
-      <div className="mt-6 rounded-[--radius] border border-border bg-surface p-5">
+      <div className="mt-6 rounded-(--radius) border border-border bg-surface p-5">
         <div className="flex items-center justify-between">
           <p className="label-industrial">{d.documents.payments}</p>
           <div className="text-right text-sm">

@@ -1,6 +1,7 @@
 "use client";
 
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+import { PdfBrand } from "@/components/pdf-logo";
 import { formatCurrency } from "@/lib/utils";
 import type { MaterialStore } from "@/lib/constants";
 import { defaultLocale } from "@/lib/i18n/config";
@@ -14,8 +15,6 @@ const GROUPS: MaterialStore[] = ["home_depot", "lowes", "other", "unset"];
 const s = StyleSheet.create({
   page: { padding: 40, fontSize: 10, color: "#1c1917", fontFamily: "Helvetica" },
   between: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  brand: { fontSize: 18, fontFamily: "Helvetica-Bold", color: "#27272a" },
-  accent: { color: "#ea580c" },
   docType: { fontSize: 14, fontFamily: "Helvetica-Bold", textTransform: "uppercase" },
   muted: { color: "#78716c" },
   save: { color: "#16a34a", fontFamily: "Helvetica-Bold" },
@@ -41,9 +40,7 @@ export function PickupListPDF({ data }: { data: MaterialsPdfData }) {
       <Page size="A4" style={s.page}>
         <View style={s.between}>
           <View>
-            <Text style={s.brand}>
-              Built<Text style={s.accent}>proof</Text>
-            </Text>
+            <PdfBrand size={18} />
             <Text style={[s.muted, { marginTop: 4 }]}>{data.orgName}</Text>
           </View>
           <View style={{ alignItems: "flex-end" }}>

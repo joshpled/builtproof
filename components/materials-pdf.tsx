@@ -1,6 +1,7 @@
 "use client";
 
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+import { PdfBrand } from "@/components/pdf-logo";
 import { formatCurrency } from "@/lib/utils";
 import type { MaterialStore } from "@/lib/constants";
 import { defaultLocale, type Locale } from "@/lib/i18n/config";
@@ -30,8 +31,6 @@ export type MaterialsPdfData = {
 const s = StyleSheet.create({
   page: { padding: 40, fontSize: 9, color: "#1c1917", fontFamily: "Helvetica" },
   between: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  brand: { fontSize: 18, fontFamily: "Helvetica-Bold", color: "#27272a" },
-  accent: { color: "#ea580c" },
   docType: { fontSize: 14, fontFamily: "Helvetica-Bold", textTransform: "uppercase" },
   muted: { color: "#78716c" },
   internal: { fontSize: 7, color: "#a8a29e", textTransform: "uppercase", letterSpacing: 1, marginTop: 2 },
@@ -60,9 +59,7 @@ export function MaterialsPDF({ data }: { data: MaterialsPdfData }) {
       <Page size="A4" style={s.page}>
         <View style={s.between}>
           <View>
-            <Text style={s.brand}>
-              Built<Text style={s.accent}>proof</Text>
-            </Text>
+            <PdfBrand size={18} />
             <Text style={[s.muted, { marginTop: 4 }]}>{data.orgName}</Text>
           </View>
           <View style={{ alignItems: "flex-end" }}>

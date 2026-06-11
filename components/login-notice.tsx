@@ -27,8 +27,8 @@ export function LoginNotice() {
     <div
       className={
         isError
-          ? "mb-4 rounded-[--radius] border border-danger/30 bg-danger/5 p-3 text-sm text-danger"
-          : "mb-4 rounded-[--radius] border border-accent/30 bg-accent/5 p-3 text-sm text-ink"
+          ? "mb-4 rounded-(--radius) border border-danger/30 bg-danger/5 p-3 text-sm text-danger"
+          : "mb-4 rounded-(--radius) border border-accent/30 bg-accent/5 p-3 text-sm text-ink"
       }
     >
       {msg}

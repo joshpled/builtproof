@@ -101,7 +101,7 @@ export function MfaSettings() {
         <p className="text-sm text-muted">{d.mfa.scanQr}</p>
         {/* qr is an SVG data URL from Supabase */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={enroll.qr} alt={d.mfa.qrAlt} className="h-44 w-44 rounded-[--radius] border border-border bg-white p-2" />
+        <img src={enroll.qr} alt={d.mfa.qrAlt} className="h-44 w-44 rounded-(--radius) border border-border bg-white p-2" />
         <div className="max-w-xs">
           <Label htmlFor="code">{d.mfa.sixDigitCode}</Label>
           <Input id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6}

@@ -58,7 +58,7 @@ export function SignForm({
 
   if (signed) {
     return (
-      <div className="mt-6 rounded-[--radius] border border-success/30 bg-success/5 p-6 text-center">
+      <div className="mt-6 rounded-(--radius) border border-success/30 bg-success/5 p-6 text-center">
         <ShieldCheck size={32} className="mx-auto text-success" />
         <h2 className="mt-2 text-lg font-bold">{d.sign.signedThankYou}</h2>
         <p className="mt-1 text-sm text-muted">
@@ -72,7 +72,7 @@ export function SignForm({
   }
 
   return (
-    <div className="mt-6 rounded-[--radius] border border-border bg-surface p-5">
+    <div className="mt-6 rounded-(--radius) border border-border bg-surface p-5">
       <p className="label-industrial mb-3">{d.sign.signToApprove}</p>
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">

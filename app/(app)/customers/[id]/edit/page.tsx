@@ -32,7 +32,7 @@ export default async function EditCustomerPage({
         <ArrowLeft size={16} /> {d.common.back}
       </Link>
       <PageHeader title={d.customers.editCustomer} />
-      <div className="rounded-[--radius] border border-border bg-surface p-6">
+      <div className="rounded-(--radius) border border-border bg-surface p-6">
         <CustomerForm action={update} values={customer} />
       </div>
 

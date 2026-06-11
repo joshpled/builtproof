@@ -30,7 +30,7 @@ export function AppNav({
             key={href}
             href={href}
             className={cn(
-              "flex rounded-[--radius] font-medium transition-colors",
+              "flex rounded-(--radius) font-medium transition-colors",
               // Bottom bar: equal-width, icon-over-label, can't overflow.
               // Sidebar: roomy horizontal row.
               bottom
@@ -39,8 +39,8 @@ export function AppNav({
               active
                 ? bottom
                   ? "text-accent"
-                  : "bg-accent text-accent-fg"
-                : "text-charcoal-fg/70 hover:bg-steel hover:text-charcoal-fg"
+                  : "bg-accent text-accent-fg shadow-[0_0_20px_var(--color-accent-glow)]"
+                : "text-charcoal-fg/70 hover:bg-white/10 hover:text-charcoal-fg"
             )}
           >
             <Icon size={bottom ? 24 : 22} />

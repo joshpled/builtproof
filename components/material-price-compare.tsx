@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { cn } from "@/lib/utils";
 import { homeDepotUrl, lowesUrl, STORE_BRAND } from "@/lib/materials/links";
 import { type MaterialStore } from "@/lib/constants";
@@ -69,7 +69,7 @@ export function MaterialPriceCompare(p: Props) {
             <div
               key={k}
               className={cn(
-                "rounded-[--radius] border p-2",
+                "rounded-(--radius) border p-2",
                 chosen ? "border-accent ring-1 ring-accent" : "border-border"
               )}
             >
@@ -90,19 +90,19 @@ export function MaterialPriceCompare(p: Props) {
               </div>
               <div className="flex items-center gap-1">
                 <span className="text-xs text-muted">$</span>
-                <Input
-                  type="number"
+                <NumericInput
                   min={0}
                   step="0.01"
-                  inputMode="decimal"
                   disabled={p.disabled}
                   className={cn(
                     "h-8 text-right text-sm",
                     isCheaper && "font-bold text-success"
                   )}
                   placeholder="0.00"
-                  value={dollars(prices[k])}
-                  onChange={(e) => set(parse(e.target.value))}
+                  value={prices[k]}
+                  format={dollars}
+                  parse={parse}
+                  onValueChange={set}
                 />
               </div>
               <button
@@ -110,7 +110,7 @@ export function MaterialPriceCompare(p: Props) {
                 disabled={p.disabled}
                 onClick={() => p.onStore(chosen ? "unset" : k)}
                 className={cn(
-                  "mt-1 w-full rounded-[--radius] px-2 py-1 text-[11px] font-semibold uppercase tracking-wide transition-colors",
+                  "mt-1 w-full rounded-(--radius) px-2 py-1 text-[11px] font-semibold uppercase tracking-wide transition-colors",
                   chosen
                     ? "bg-accent text-accent-fg"
                     : "bg-bg text-muted hover:text-ink"
@@ -148,16 +148,16 @@ export function MaterialPriceCompare(p: Props) {
         {p.store === "other" && (
           <div className="flex items-center gap-1">
             <span className="text-xs text-muted">$</span>
-            <Input
-              type="number"
+            <NumericInput
               min={0}
               step="0.01"
-              inputMode="decimal"
               disabled={p.disabled}
               className="h-8 w-24 text-right text-sm"
               placeholder="0.00"
-              value={dollars(p.otherPrice)}
-              onChange={(e) => p.onOther(parse(e.target.value))}
+              value={p.otherPrice}
+              format={dollars}
+              parse={parse}
+              onValueChange={p.onOther}
             />
           </div>
         )}
