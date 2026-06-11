@@ -16,3 +16,14 @@ The app is fully bilingual (EN/ES) via the hand-rolled system in `lib/i18n/`. Th
 6. **UI language preference:** `NEXT_LOCALE` cookie (set only in server actions / route handlers) + `profiles.preferred_language` (synced at login). The header toggle is `components/language-toggle.tsx` — don't add competing language switches.
 7. **Adding a new language:** create `lib/i18n/dictionaries/xx.ts` typed as `Messages`, add the code to `locales` in `lib/i18n/config.ts`, add a label to `localeNames`. The compiler then walks you through every missing key. No DB migration needed (language columns are unconstrained text).
 8. `react/jsx-no-literals` (warn) flags stray JSX literals in `app/**` and `components/**`. Treat warnings in changed files as a to-do, not noise.
+
+# Definition of Done — every feature, before the PR
+
+Run `/ship` (the project skill in `.claude/skills/ship/`) to walk this checklist, or do it by hand:
+
+1. **`npm run check` passes** — lint + `tsc --noEmit` + unit tests (`vitest run`). This is the fast, no-server gate; run it after every feature.
+2. **New pure logic in `lib/` gets unit tests**, co-located next to the source (`lib/foo.test.ts`). Import `describe/it/expect` from `vitest` explicitly (no globals).
+3. **New or changed user flows get a Playwright spec in `e2e/`.** Async server components cannot be unit-tested in Vitest (Next 16 limitation) — e2e is the only coverage for page behavior. Run with `npm run test:e2e` (needs `E2E_EMAIL`/`E2E_PASSWORD` in `.env.local`; uses the dedicated `e2e@builtproof.test` account on the shared Supabase, whose data is RLS-confined). E2E is a deliberate separate step, not part of `check`.
+4. **i18n holds**: every user-facing string in BOTH `en.ts` and `es.ts` (enforced by `tsc` and `lib/i18n/dictionaries/parity.test.ts`, which also checks `{placeholder}` sets match).
+5. **Run the `/code-review` skill on the diff** and address findings before pushing.
+6. Then the usual flow: branch → push → Vercel preview → PR → squash merge. CI (`.github/workflows/ci.yml`) re-runs lint/typecheck/unit tests on the PR; e2e runs on `main` pushes and manual dispatch.
