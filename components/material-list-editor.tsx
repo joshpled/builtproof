@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Plus, Trash2, Save, Printer, ListChecks, ArrowLeft, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -292,14 +293,13 @@ export function MaterialListEditor({
         </div>
         <div>
           <Label htmlFor="ml-markup">{d.materials.markupPct}</Label>
-          <Input
+          <NumericInput
             id="ml-markup"
-            type="number"
             min={0}
             step="0.1"
             value={Number.isFinite(markup) ? markup : 0}
-            onChange={(e) => {
-              setMarkup(Number(e.target.value));
+            onValueChange={(n) => {
+              setMarkup(n ?? 0);
               setSaved(false);
             }}
           />
@@ -365,13 +365,12 @@ export function MaterialListEditor({
                   value={r.model ?? ""}
                   onChange={(e) => setRow(idx, { model: e.target.value || null })}
                 />
-                <Input
-                  type="number"
+                <NumericInput
                   min={0}
                   step="any"
                   placeholder={d.materials.qty}
                   value={r.qty}
-                  onChange={(e) => setRow(idx, { qty: Number(e.target.value) })}
+                  onValueChange={(n) => setRow(idx, { qty: n ?? 0 })}
                 />
                 <Input
                   placeholder={d.materials.unitPlaceholder}
@@ -401,19 +400,15 @@ export function MaterialListEditor({
               <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
                 <label className="flex items-center gap-1 text-xs text-muted">
                   {d.materials.markupOverride}
-                  <Input
-                    type="number"
+                  <NumericInput
                     min={0}
                     step="0.1"
                     placeholder={String(markup)}
                     className="h-7 w-16 text-right text-xs"
-                    value={r.markupPct ?? ""}
-                    onChange={(e) =>
-                      setRow(idx, {
-                        markupPct:
-                          e.target.value === "" ? null : Number(e.target.value),
-                      })
-                    }
+                    value={r.markupPct}
+                    // 0 is a real override (0% markup), distinct from null = inherit.
+                    format={(v) => (v == null ? "" : String(v))}
+                    onValueChange={(n) => setRow(idx, { markupPct: n })}
                   />
                 </label>
                 <span className="text-sm font-medium">

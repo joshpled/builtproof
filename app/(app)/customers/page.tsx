@@ -32,19 +32,25 @@ export default async function CustomersPage() {
         </div>
       ) : (
         <div className="divide-y divide-border overflow-hidden rounded-(--radius) border border-border bg-surface">
-          {customers.map((c) => {
+          {customers.map((c, i) => {
             const jobCount = (c.jobs as unknown as { count: number }[])?.[0]?.count ?? 0;
             return (
               <Link
                 key={c.id}
                 href={`/customers/${c.id}`}
-                className="flex items-center justify-between gap-4 p-4 hover:bg-bg"
+                className="animate-fade-in-up flex items-center justify-between gap-4 p-4 transition-colors hover:bg-bg"
+                style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}
               >
-                <div className="min-w-0">
-                  <p className="font-semibold">{c.name}</p>
-                  <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-                    {c.phone && <span className="flex items-center gap-1"><Phone size={14} />{c.phone}</span>}
-                    {c.address && <span className="flex items-center gap-1 truncate"><MapPin size={14} />{c.address}</span>}
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-base font-bold uppercase text-accent">
+                    {c.name.trim().charAt(0)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold">{c.name}</p>
+                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                      {c.phone && <span className="flex items-center gap-1"><Phone size={14} />{c.phone}</span>}
+                      {c.address && <span className="flex items-center gap-1 truncate"><MapPin size={14} />{c.address}</span>}
+                    </div>
                   </div>
                 </div>
                 <span className="shrink-0 text-sm text-muted">

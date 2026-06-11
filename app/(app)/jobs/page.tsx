@@ -34,10 +34,14 @@ export default async function JobsPage() {
 
       {/* Pipeline summary */}
       <div className="mb-6 flex flex-wrap gap-2">
-        {JOB_STATUSES.map((s) => (
-          <span key={s} className="flex items-center gap-2 rounded-(--radius) border border-border bg-surface px-3 py-1.5 text-sm">
+        {JOB_STATUSES.map((s, i) => (
+          <span
+            key={s}
+            className="animate-fade-in-up flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-sm"
+            style={{ animationDelay: `${i * 50}ms` }}
+          >
             <Badge tone={s}>{d.statuses.job[s]}</Badge>
-            <span className="font-semibold">{counts[s]}</span>
+            <span className="font-semibold tabular-nums">{counts[s]}</span>
           </span>
         ))}
       </div>
@@ -48,10 +52,15 @@ export default async function JobsPage() {
         </div>
       ) : (
         <div className="divide-y divide-border overflow-hidden rounded-(--radius) border border-border bg-surface">
-          {jobs.map((j) => {
+          {jobs.map((j, i) => {
             const customer = j.customers as unknown as { name: string } | null;
             return (
-              <Link key={j.id} href={`/jobs/${j.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-bg">
+              <Link
+                key={j.id}
+                href={`/jobs/${j.id}`}
+                className="animate-fade-in-up flex items-center justify-between gap-3 p-4 transition-colors hover:bg-bg"
+                style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}
+              >
                 <div className="min-w-0">
                   <p className="font-semibold">{j.title}</p>
                   <p className="text-sm text-muted">

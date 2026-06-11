@@ -7,6 +7,7 @@ import { useAutosave } from "@/lib/use-autosave";
 import { SaveStatusBadge } from "@/components/save-status";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
@@ -177,21 +178,21 @@ export function DocumentEditor({
                 value={r.description}
                 onChange={(e) => setRow(idx, { description: e.target.value })}
               />
-              <Input
-                type="number"
+              <NumericInput
                 min={0}
                 step="any"
                 className="col-span-4 text-right sm:col-span-2"
+                aria-label={d.pdf.qty}
                 value={r.qty}
-                onChange={(e) => setRow(idx, { qty: Number(e.target.value) })}
+                onValueChange={(n) => setRow(idx, { qty: n ?? 0 })}
               />
-              <Input
-                type="number"
+              <NumericInput
                 min={0}
                 step="0.01"
                 className="col-span-4 text-right sm:col-span-2"
+                aria-label={d.pdf.price}
                 value={r.unitPrice}
-                onChange={(e) => setRow(idx, { unitPrice: Number(e.target.value) })}
+                onValueChange={(n) => setRow(idx, { unitPrice: n ?? 0 })}
               />
               <div className="col-span-3 text-right text-sm font-medium sm:col-span-2">
                 {formatCurrency(Math.round(r.qty * r.unitPrice * 100))}
@@ -240,13 +241,13 @@ export function DocumentEditor({
           </div>
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted">{d.documents.taxDollars}</span>
-            <Input
-              type="number"
+            <NumericInput
               min={0}
               step="0.01"
               className="h-8 w-24 text-right"
+              aria-label={d.documents.taxDollars}
               value={tax}
-              onChange={(e) => { setTax(Number(e.target.value)); setSaved(false); }}
+              onValueChange={(n) => { setTax(n ?? 0); setSaved(false); }}
             />
           </div>
           <div className="flex justify-between border-t border-border pt-2 text-base font-bold">
