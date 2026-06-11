@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
+import { isDemoSession } from "@/lib/demo";
 import type { JobStatus } from "@/lib/constants";
 
 function fields(formData: FormData) {
@@ -31,6 +32,7 @@ async function assertCustomerInOrg(
 }
 
 export async function createJob(formData: FormData) {
+  if (await isDemoSession()) redirect("/jobs");
   const profile = await getProfile();
   if (!profile) redirect("/login");
   const supabase = await createClient();
@@ -49,6 +51,7 @@ export async function createJob(formData: FormData) {
 }
 
 export async function updateJob(id: string, formData: FormData) {
+  if (await isDemoSession()) redirect(`/jobs/${id}`);
   const profile = await getProfile();
   if (!profile) redirect("/login");
   const supabase = await createClient();
@@ -67,6 +70,7 @@ export async function updateJob(id: string, formData: FormData) {
 }
 
 export async function updateJobStatus(id: string, status: JobStatus) {
+  if (await isDemoSession()) redirect(`/jobs/${id}`);
   const supabase = await createClient();
   const { error } = await supabase.from("jobs").update({ status }).eq("id", id);
   if (error) throw new Error(error.message);
@@ -75,6 +79,7 @@ export async function updateJobStatus(id: string, status: JobStatus) {
 }
 
 export async function deleteJob(id: string) {
+  if (await isDemoSession()) redirect(`/jobs/${id}`);
   const supabase = await createClient();
   const { error } = await supabase.from("jobs").delete().eq("id", id);
   if (error) throw new Error(error.message);

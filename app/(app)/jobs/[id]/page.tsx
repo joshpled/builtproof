@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/page-header";
 import { StatusSelect } from "@/components/status-select";
 import { FilesSection } from "@/components/files-section";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { isDemoSession } from "@/lib/demo";
 import type { DocStatus, DocType, JobStatus } from "@/lib/constants";
 import { getDict, getLocale } from "@/lib/i18n/server";
 
@@ -135,7 +136,12 @@ export default async function JobDetailPage({
           )}
 
           <div className="mt-6">
-            <FilesSection orgId={profile.org_id} jobId={id} initialFiles={files ?? []} />
+            <FilesSection
+              orgId={profile.org_id}
+              jobId={id}
+              initialFiles={files ?? []}
+              readOnly={await isDemoSession()}
+            />
           </div>
         </div>
       </div>

@@ -6,8 +6,10 @@ import { createClient } from "@/lib/supabase/server";
 import { isUnlocked, isFullAuthValid } from "@/lib/pin-lock";
 import { signOut } from "@/app/auth/actions";
 import { AppNav } from "@/components/app-nav";
+import { DemoBanner } from "@/components/demo-banner";
 import { LanguageToggle } from "@/components/language-toggle";
 import { UnlockKeepalive } from "@/components/unlock-keepalive";
+import { isDemoSession } from "@/lib/demo";
 import { getDict } from "@/lib/i18n/server";
 
 export default async function AppLayout({
@@ -18,6 +20,7 @@ export default async function AppLayout({
   const profile = await getProfile();
   if (!profile) redirect("/login");
   const d = await getDict();
+  const demo = await isDemoSession();
 
   // 7-day full-relogin backstop (Supabase session time-box is Pro-only, so enforce here).
   if (!(await isFullAuthValid(profile.id))) redirect("/auth/reauth");
@@ -88,6 +91,7 @@ export default async function AppLayout({
           <AppNav variant="bottom" />
         </nav>
 
+        {demo && <DemoBanner />}
         <main className="flex-1 overflow-y-auto overscroll-contain p-4 md:p-8">
           {children}
         </main>

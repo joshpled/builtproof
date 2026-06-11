@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, MonitorPlay } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getDict, getLocale } from "@/lib/i18n/server";
+import { startDemo } from "@/app/(marketing)/demo-actions";
+import { demoEnabled } from "@/lib/demo";
 import { HeroMockup } from "./hero-mockup";
 
 /* Headline column is server-rendered with CSS-only entrances so the LCP text
@@ -50,6 +52,14 @@ export async function Hero() {
                 {h.ctaSecondary}
               </Button>
             </Link>
+            {demoEnabled() && (
+              <form action={startDemo}>
+                <Button size="lg" variant="ghost">
+                  <MonitorPlay size={18} />
+                  {d.demo.tryDemo}
+                </Button>
+              </form>
+            )}
           </div>
           <p
             className="animate-fade-in-up text-sm text-muted"

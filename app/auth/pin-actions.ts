@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { isDemoSession } from "@/lib/demo";
 import { setUnlockCookie, clearUnlockCookie } from "@/lib/pin-lock";
 import type { ErrorCode } from "@/lib/i18n/error-codes";
 
@@ -13,6 +14,7 @@ export type PinResult = {
 
 /** Set or change the quick-unlock PIN. Setting it implies you're present → start unlocked. */
 export async function setPin(pin: string): Promise<PinResult> {
+  if (await isDemoSession()) return { error: "demoReadOnly" };
   const supabase = await createClient();
   const {
     data: { user },
@@ -28,6 +30,7 @@ export async function setPin(pin: string): Promise<PinResult> {
 
 /** Turn off the PIN entirely. */
 export async function clearPin(): Promise<PinResult> {
+  if (await isDemoSession()) return { error: "demoReadOnly" };
   const supabase = await createClient();
   const {
     data: { user },

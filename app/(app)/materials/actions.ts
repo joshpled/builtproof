@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
+import { isDemoSession } from "@/lib/demo";
 import type { ActionError } from "@/lib/i18n/error-codes";
 import type { MaterialStore, MaterialListStatus } from "@/lib/constants";
 
@@ -27,6 +28,7 @@ export type MaterialItemInput = {
 // standalone list — one click from the document. `bind(null, documentId)` makes
 // this usable directly as a <form action> (the FormData arg is ignored).
 export async function createMaterialListForDocument(documentId: string) {
+  if (await isDemoSession()) redirect(`/documents/${documentId}`);
   const profile = await getProfile();
   if (!profile) redirect("/login");
   const supabase = await createClient();
@@ -73,6 +75,7 @@ export async function saveMaterialList(
 ) {
   const profile = await getProfile();
   if (!profile) redirect("/login");
+  if (await isDemoSession()) return { error: "demoReadOnly" } satisfies ActionError;
   const supabase = await createClient();
 
   // A signed document is a locked legal record — its materials can't change.
@@ -197,6 +200,7 @@ export async function searchMaterials(query: string) {
 }
 
 export async function deleteMaterialList(id: string) {
+  if (await isDemoSession()) redirect(`/materials/${id}`);
   const profile = await getProfile();
   if (!profile) redirect("/login");
   const supabase = await createClient();

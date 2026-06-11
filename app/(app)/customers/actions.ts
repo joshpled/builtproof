@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
+import { isDemoSession } from "@/lib/demo";
 
 function fields(formData: FormData) {
   return {
@@ -16,6 +17,7 @@ function fields(formData: FormData) {
 }
 
 export async function createCustomer(formData: FormData) {
+  if (await isDemoSession()) redirect("/customers");
   const profile = await getProfile();
   if (!profile) redirect("/login");
   const supabase = await createClient();
@@ -32,6 +34,7 @@ export async function createCustomer(formData: FormData) {
 }
 
 export async function updateCustomer(id: string, formData: FormData) {
+  if (await isDemoSession()) redirect(`/customers/${id}`);
   const supabase = await createClient();
   const { error } = await supabase
     .from("customers")
@@ -44,6 +47,7 @@ export async function updateCustomer(id: string, formData: FormData) {
 }
 
 export async function deleteCustomer(id: string) {
+  if (await isDemoSession()) redirect(`/customers/${id}`);
   const supabase = await createClient();
   const { error } = await supabase.from("customers").delete().eq("id", id);
   if (error) throw new Error(error.message);

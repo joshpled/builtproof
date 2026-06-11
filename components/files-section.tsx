@@ -27,10 +27,13 @@ export function FilesSection({
   orgId,
   jobId,
   initialFiles,
+  readOnly = false,
 }: {
   orgId: string;
   jobId: string;
   initialFiles: FileRow[];
+  /** Demo sessions: storage writes are RLS-blocked, so hide upload/delete. */
+  readOnly?: boolean;
 }) {
   const d = useDict();
   const supabase = createClient();
@@ -92,13 +95,15 @@ export function FilesSection({
     <div className="rounded-(--radius) border border-border bg-surface p-5">
       <div className="mb-3 flex items-center justify-between">
         <p className="label-industrial">{d.files.files}</p>
-        <label>
-          <input type="file" className="hidden" onChange={onUpload} disabled={busy} />
-          <span className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-(--radius) bg-chrome px-3 text-xs font-semibold text-charcoal-fg hover:bg-steel">
-            {busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-            {d.files.upload}
-          </span>
-        </label>
+        {!readOnly && (
+          <label>
+            <input type="file" className="hidden" onChange={onUpload} disabled={busy} />
+            <span className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-(--radius) bg-chrome px-3 text-xs font-semibold text-charcoal-fg hover:bg-steel">
+              {busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+              {d.files.upload}
+            </span>
+          </label>
+        )}
       </div>
 
       {error && <p className="mb-2 text-sm text-danger">{error}</p>}
@@ -118,9 +123,11 @@ export function FilesSection({
                 <Button type="button" variant="ghost" size="icon" className="h-8 w-8" onClick={() => onDownload(f.storage_path)}>
                   <Download size={15} />
                 </Button>
-                <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-danger" onClick={() => onDelete(f)}>
-                  <Trash2 size={15} />
-                </Button>
+                {!readOnly && (
+                  <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-danger" onClick={() => onDelete(f)}>
+                    <Trash2 size={15} />
+                  </Button>
+                )}
               </span>
             </div>
           ))}
