@@ -39,17 +39,17 @@ export default async function AppLayout({
       {/* Keeps the 15-min unlock window alive while the user is active. */}
       {hasPin && <UnlockKeepalive />}
       {/* Sidebar (desktop) — stays put while content scrolls */}
-      <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto bg-charcoal p-4 md:flex">
+      <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto bg-chrome p-4 md:flex">
         <div className="mb-6 px-2">
           <Logo
-            chipClassName="bg-surface/10"
+            chipClassName="bg-white/10"
             textClassName="text-xl text-charcoal-fg"
           />
         </div>
         <nav className="flex flex-1 flex-col gap-1">
           <AppNav />
         </nav>
-        <div className="mt-4 border-t border-steel/40 pt-4">
+        <div className="mt-4 border-t border-white/10 pt-4">
           <div className="mb-3 px-2 text-charcoal-fg">
             <LanguageToggle />
           </div>
@@ -58,7 +58,7 @@ export default async function AppLayout({
           </p>
           <p className="px-2 text-sm text-charcoal-fg/50">{profile.full_name}</p>
           <form action={signOut}>
-            <button className="mt-2 flex w-full items-center gap-2 rounded-[--radius] px-2 py-1.5 text-base text-charcoal-fg/70 hover:bg-steel hover:text-charcoal-fg">
+            <button className="mt-2 flex w-full items-center gap-2 rounded-(--radius) px-2 py-1.5 text-base text-charcoal-fg/70 transition-colors hover:bg-white/10 hover:text-charcoal-fg">
               <LogOut size={16} /> {d.common.signOut}
             </button>
           </form>
@@ -67,7 +67,7 @@ export default async function AppLayout({
 
       {/* Mobile column: fixed top bar, scrolling middle, fixed bottom nav */}
       <div className="flex w-full min-w-0 flex-col overflow-hidden">
-        <header className="flex shrink-0 items-center justify-between border-b border-border bg-charcoal px-4 py-3 md:hidden">
+        <header className="flex shrink-0 items-center justify-between border-b border-white/10 bg-chrome px-4 py-3 md:hidden">
           <span className="flex items-center gap-2 text-charcoal-fg">
             <BrandMark className="h-[18px] w-[18px] text-accent" />
             <span className="font-extrabold">Builtproof</span>
@@ -84,7 +84,7 @@ export default async function AppLayout({
 
         {/* Mobile bottom nav — shrink-0 so it never compresses; safe-area pad
             keeps it above the iOS home indicator. */}
-        <nav className="order-last flex shrink-0 items-stretch border-t border-border bg-charcoal px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:hidden">
+        <nav className="order-last flex shrink-0 items-stretch border-t border-white/10 bg-chrome px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:hidden">
           <AppNav variant="bottom" />
         </nav>
 

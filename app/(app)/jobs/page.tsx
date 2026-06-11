@@ -35,7 +35,7 @@ export default async function JobsPage() {
       {/* Pipeline summary */}
       <div className="mb-6 flex flex-wrap gap-2">
         {JOB_STATUSES.map((s) => (
-          <span key={s} className="flex items-center gap-2 rounded-[--radius] border border-border bg-surface px-3 py-1.5 text-sm">
+          <span key={s} className="flex items-center gap-2 rounded-(--radius) border border-border bg-surface px-3 py-1.5 text-sm">
             <Badge tone={s}>{d.statuses.job[s]}</Badge>
             <span className="font-semibold">{counts[s]}</span>
           </span>
@@ -43,11 +43,11 @@ export default async function JobsPage() {
       </div>
 
       {!jobs?.length ? (
-        <div className="rounded-[--radius] border border-dashed border-border p-12 text-center text-muted">
+        <div className="rounded-(--radius) border border-dashed border-border p-12 text-center text-muted">
           {d.jobs.emptyList}
         </div>
       ) : (
-        <div className="divide-y divide-border overflow-hidden rounded-[--radius] border border-border bg-surface">
+        <div className="divide-y divide-border overflow-hidden rounded-(--radius) border border-border bg-surface">
           {jobs.map((j) => {
             const customer = j.customers as unknown as { name: string } | null;
             return (

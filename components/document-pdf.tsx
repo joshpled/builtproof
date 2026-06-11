@@ -8,6 +8,7 @@ import {
   Image,
   StyleSheet,
 } from "@react-pdf/renderer";
+import { PdfBrand } from "@/components/pdf-logo";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import type { DocType } from "@/lib/constants";
 import { defaultLocale, type Locale } from "@/lib/i18n/config";
@@ -34,8 +35,6 @@ const s = StyleSheet.create({
   page: { padding: 40, fontSize: 10, color: "#1c1917", fontFamily: "Helvetica" },
   row: { flexDirection: "row" },
   between: { flexDirection: "row", justifyContent: "space-between" },
-  brand: { fontSize: 20, fontFamily: "Helvetica-Bold", color: "#27272a" },
-  accent: { color: "#ea580c" },
   docType: { fontSize: 16, fontFamily: "Helvetica-Bold", textTransform: "uppercase" },
   muted: { color: "#78716c" },
   label: { color: "#78716c", fontSize: 8, textTransform: "uppercase", marginBottom: 2 },
@@ -61,7 +60,7 @@ export function DocumentPDF({ data }: { data: PdfData }) {
       <Page size="A4" style={s.page}>
         <View style={s.between}>
           <View>
-            <Text style={s.brand}>Built<Text style={s.accent}>proof</Text></Text>
+            <PdfBrand size={20} />
             <Text style={[s.muted, { marginTop: 4 }]}>{data.org.name}</Text>
             {data.org.address ? <Text style={s.muted}>{data.org.address}</Text> : null}
             {data.org.phone ? <Text style={s.muted}>{data.org.phone}</Text> : null}

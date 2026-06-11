@@ -24,7 +24,7 @@ export default async function SettingsPage() {
     <div className="mx-auto max-w-2xl">
       <PageHeader title={d.settings.title} subtitle={d.settings.subtitle} />
 
-      <div className="rounded-[--radius] border border-border bg-surface p-6">
+      <div className="rounded-(--radius) border border-border bg-surface p-6">
         <p className="label-industrial mb-4">{d.settings.businessProfile}</p>
         <form action={updateOrg} className="space-y-4">
           <div>
@@ -70,7 +70,7 @@ export default async function SettingsPage() {
       </div>
 
       {/* Quick-unlock PIN */}
-      <div className="mt-6 rounded-[--radius] border border-border bg-surface p-6">
+      <div className="mt-6 rounded-(--radius) border border-border bg-surface p-6">
         <p className="label-industrial mb-2 flex items-center gap-1">
           <Lock size={14} /> {d.settings.quickUnlock}
         </p>
@@ -78,7 +78,7 @@ export default async function SettingsPage() {
       </div>
 
       {/* Security / 2FA */}
-      <div className="mt-6 rounded-[--radius] border border-border bg-surface p-6">
+      <div className="mt-6 rounded-(--radius) border border-border bg-surface p-6">
         <p className="label-industrial mb-2 flex items-center gap-1">
           <ShieldCheck size={14} /> {d.settings.security}
         </p>
@@ -86,7 +86,7 @@ export default async function SettingsPage() {
       </div>
 
       {/* Stripe — v2 stub */}
-      <div className="mt-6 rounded-[--radius] border border-border bg-surface p-6">
+      <div className="mt-6 rounded-(--radius) border border-border bg-surface p-6">
         <p className="label-industrial mb-2">{d.settings.onlinePayments}</p>
         <div className="flex items-center justify-between gap-4">
           <p className="text-sm text-muted">{d.settings.stripeNote}</p>

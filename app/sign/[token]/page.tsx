@@ -26,7 +26,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 function Notice({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
   return (
-    <div className="rounded-[--radius] border border-border bg-surface p-8 text-center">
+    <div className="rounded-(--radius) border border-border bg-surface p-8 text-center">
       <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-bg text-muted">
         {icon}
       </div>
@@ -153,7 +153,7 @@ export default async function SignPage({
       </p>
 
       {/* Read-only summary */}
-      <div className="mt-6 overflow-hidden rounded-[--radius] border border-border bg-surface">
+      <div className="mt-6 overflow-hidden rounded-(--radius) border border-border bg-surface">
         <div className="border-b border-border px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted">
           <div className="flex justify-between">
             <span>{d.pdf.description}</span>
@@ -174,7 +174,7 @@ export default async function SignPage({
       </div>
 
       {doc.notes && (
-        <div className="mt-4 rounded-[--radius] border border-border bg-surface p-4 text-sm">
+        <div className="mt-4 rounded-(--radius) border border-border bg-surface p-4 text-sm">
           <p className="label-industrial mb-1">{d.pdf.notes}</p>
           {doc.notes}
         </div>

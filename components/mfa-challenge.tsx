@@ -44,7 +44,7 @@ export function MfaChallenge() {
 
   return (
     <div className="mx-auto flex min-h-[80vh] w-full max-w-sm flex-col justify-center px-4">
-      <div className="rounded-[--radius] border border-border bg-surface p-6">
+      <div className="rounded-(--radius) border border-border bg-surface p-6">
         <ShieldCheck size={28} className="text-accent" />
         <h1 className="mt-3 text-xl font-bold">{d.mfa.challengeTitle}</h1>
         <p className="mt-1 text-sm text-muted">{d.mfa.challengeNote}</p>

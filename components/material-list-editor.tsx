@@ -242,7 +242,7 @@ export function MaterialListEditor({
     <div className="space-y-6">
       {/* Context banner — this list lives to fill one document */}
       {document && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-accent/40 bg-accent/10 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-(--radius) border border-accent/40 bg-accent/10 p-4">
           <span className="flex items-center gap-2 text-sm">
             <ListChecks size={18} className="text-accent" />
             <span>
@@ -268,7 +268,7 @@ export function MaterialListEditor({
       )}
 
       {locked && (
-        <div className="flex items-center gap-2 rounded-[--radius] border border-border bg-bg px-4 py-3 text-sm text-muted">
+        <div className="flex items-center gap-2 rounded-(--radius) border border-border bg-bg px-4 py-3 text-sm text-muted">
           <Lock size={16} /> {t(d.materials.lockedNotice, { doc: docName })}
         </div>
       )}
@@ -278,7 +278,7 @@ export function MaterialListEditor({
         className="m-0 space-y-6 border-0 p-0 disabled:opacity-70"
       >
       {/* List meta */}
-      <div className="grid gap-4 rounded-[--radius] border border-border bg-surface p-5 sm:grid-cols-3">
+      <div className="grid gap-4 rounded-(--radius) border border-border bg-surface p-5 sm:grid-cols-3">
         <div className="sm:col-span-1">
           <Label htmlFor="ml-name">{d.materials.listName}</Label>
           <Input
@@ -324,11 +324,11 @@ export function MaterialListEditor({
       </div>
 
       {/* Items */}
-      <div className="rounded-[--radius] border border-border bg-surface p-5">
+      <div className="rounded-(--radius) border border-border bg-surface p-5">
         <p className="label-industrial mb-3">{d.materials.materials}</p>
         <div className="space-y-3">
           {rows.map((r, idx) => (
-            <div key={idx} className="rounded-[--radius] border border-border p-3">
+            <div key={idx} className="rounded-(--radius) border border-border p-3">
               <div className="flex items-start gap-2">
                 <div className="flex-1">
                   <MaterialCombobox
@@ -429,7 +429,7 @@ export function MaterialListEditor({
       </div>
 
       {/* Summary */}
-      <div className="grid gap-4 rounded-[--radius] border border-border bg-surface p-5 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-(--radius) border border-border bg-surface p-5 sm:grid-cols-2">
         <div className="space-y-1.5 text-sm">
           <div className="flex justify-between">
             <span className="text-muted">{d.materials.materialCost}</span>
@@ -472,7 +472,7 @@ export function MaterialListEditor({
       </div>
 
       {/* Notes */}
-      <div className="rounded-[--radius] border border-border bg-surface p-5">
+      <div className="rounded-(--radius) border border-border bg-surface p-5">
         <Label htmlFor="ml-notes">{d.materials.notes}</Label>
         <Textarea
           id="ml-notes"
@@ -514,7 +514,7 @@ export function MaterialListEditor({
 
       {/* Remove */}
       {!locked && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[--radius] border border-border bg-surface p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-(--radius) border border-border bg-surface p-4">
           <p className="text-xs text-muted">
             {t(d.materials.savingUpdatesLine, {
               name: name || d.materials.materials,

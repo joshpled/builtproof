@@ -31,7 +31,7 @@ export default async function EditJobPage({
         <ArrowLeft size={16} /> {d.common.back}
       </Link>
       <PageHeader title={d.jobs.editJob} />
-      <div className="rounded-[--radius] border border-border bg-surface p-6">
+      <div className="rounded-(--radius) border border-border bg-surface p-6">
         <JobForm action={update} customers={customers ?? []} values={job} />
       </div>
       <form action={remove} className="mt-6">

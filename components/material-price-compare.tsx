@@ -69,7 +69,7 @@ export function MaterialPriceCompare(p: Props) {
             <div
               key={k}
               className={cn(
-                "rounded-[--radius] border p-2",
+                "rounded-(--radius) border p-2",
                 chosen ? "border-accent ring-1 ring-accent" : "border-border"
               )}
             >
@@ -110,7 +110,7 @@ export function MaterialPriceCompare(p: Props) {
                 disabled={p.disabled}
                 onClick={() => p.onStore(chosen ? "unset" : k)}
                 className={cn(
-                  "mt-1 w-full rounded-[--radius] px-2 py-1 text-[11px] font-semibold uppercase tracking-wide transition-colors",
+                  "mt-1 w-full rounded-(--radius) px-2 py-1 text-[11px] font-semibold uppercase tracking-wide transition-colors",
                   chosen
                     ? "bg-accent text-accent-fg"
                     : "bg-bg text-muted hover:text-ink"

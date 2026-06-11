@@ -160,7 +160,7 @@ export function DocumentEditor({
     <div className="space-y-6">
       <fieldset disabled={locked} className="m-0 space-y-6 border-0 p-0 disabled:opacity-60">
       {/* Line items */}
-      <div className="rounded-[--radius] border border-border bg-surface p-5">
+      <div className="rounded-(--radius) border border-border bg-surface p-5">
         <p className="label-industrial mb-3">{d.documents.lineItems}</p>
         <div className="space-y-2">
           <div className="hidden grid-cols-12 gap-2 text-xs font-semibold uppercase tracking-wide text-muted sm:grid">
@@ -207,7 +207,7 @@ export function DocumentEditor({
             </div>
           ))}
           {materialsLine && (
-            <div className="grid grid-cols-12 items-center gap-2 rounded-[--radius] border border-accent/30 bg-accent/10 px-2 py-1.5">
+            <div className="grid grid-cols-12 items-center gap-2 rounded-(--radius) border border-accent/30 bg-accent/10 px-2 py-1.5">
               <div className="col-span-12 sm:col-span-6">
                 <span className="text-sm font-medium">{materialsLine.description}</span>
                 <Link
@@ -257,7 +257,7 @@ export function DocumentEditor({
       </div>
 
       {/* Meta */}
-      <div className="grid gap-4 rounded-[--radius] border border-border bg-surface p-5 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-(--radius) border border-border bg-surface p-5 sm:grid-cols-2">
         <div>
           <Label htmlFor="status">{d.documents.status}</Label>
           <Select id="status" value={status} onChange={(e) => { setStatus(e.target.value as DocStatus); setSaved(false); }}>

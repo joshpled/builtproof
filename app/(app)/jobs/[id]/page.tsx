@@ -72,11 +72,11 @@ export default async function JobDetailPage({
       <div className="grid gap-6 md:grid-cols-3">
         {/* Status + details */}
         <div className="space-y-4 md:col-span-1">
-          <div className="rounded-[--radius] border border-border bg-surface p-5">
+          <div className="rounded-(--radius) border border-border bg-surface p-5">
             <p className="label-industrial mb-2">{d.jobs.status}</p>
             <StatusSelect jobId={id} status={job.status as JobStatus} />
           </div>
-          <div className="rounded-[--radius] border border-border bg-surface p-5 text-sm">
+          <div className="rounded-(--radius) border border-border bg-surface p-5 text-sm">
             <p className="label-industrial mb-2">{d.jobs.details}</p>
             <p className="text-muted">{d.jobs.scheduled}</p>
             <p className="mb-2 font-medium">{formatDate(job.scheduled_date, locale)}</p>
@@ -108,11 +108,11 @@ export default async function JobDetailPage({
             </div>
           </div>
           {!documents?.length ? (
-            <div className="rounded-[--radius] border border-dashed border-border p-8 text-center text-sm text-muted">
+            <div className="rounded-(--radius) border border-dashed border-border p-8 text-center text-sm text-muted">
               {d.jobs.noDocuments}
             </div>
           ) : (
-            <div className="divide-y divide-border overflow-hidden rounded-[--radius] border border-border bg-surface">
+            <div className="divide-y divide-border overflow-hidden rounded-(--radius) border border-border bg-surface">
               {documents.map((doc) => (
                 <Link key={doc.id} href={`/documents/${doc.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-bg">
                   <div className="flex items-center gap-3">

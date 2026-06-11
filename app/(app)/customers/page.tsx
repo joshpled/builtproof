@@ -27,11 +27,11 @@ export default async function CustomersPage() {
       />
 
       {!customers?.length ? (
-        <div className="rounded-[--radius] border border-dashed border-border p-12 text-center text-muted">
+        <div className="rounded-(--radius) border border-dashed border-border p-12 text-center text-muted">
           {d.customers.emptyList}
         </div>
       ) : (
-        <div className="divide-y divide-border overflow-hidden rounded-[--radius] border border-border bg-surface">
+        <div className="divide-y divide-border overflow-hidden rounded-(--radius) border border-border bg-surface">
           {customers.map((c) => {
             const jobCount = (c.jobs as unknown as { count: number }[])?.[0]?.count ?? 0;
             return (

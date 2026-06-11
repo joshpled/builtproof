@@ -28,12 +28,12 @@ export default async function NewJobPage({
       <PageHeader title={d.jobs.newJob} />
 
       {!customers?.length ? (
-        <div className="rounded-[--radius] border border-dashed border-border p-8 text-center text-sm text-muted">
+        <div className="rounded-(--radius) border border-dashed border-border p-8 text-center text-sm text-muted">
           {d.jobs.addCustomerFirst}{" "}
           <Link href="/customers/new"><Button size="sm" className="ml-2">{d.customers.newCustomer}</Button></Link>
         </div>
       ) : (
-        <div className="rounded-[--radius] border border-border bg-surface p-6">
+        <div className="rounded-(--radius) border border-border bg-surface p-6">
           <JobForm action={createJob} customers={customers} defaultCustomerId={customer} />
         </div>
       )}

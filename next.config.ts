@@ -40,6 +40,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Native page-transition crossfades via React's <ViewTransition> (used in
+  // app/(app)/template.tsx). Experimental: if it misbehaves, delete that
+  // template file and this flag together.
+  experimental: { viewTransition: true },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -49,7 +49,7 @@ export default async function CustomerDetailPage({
 
       <div className="grid gap-6 md:grid-cols-3">
         {/* Contact */}
-        <div className="rounded-[--radius] border border-border bg-surface p-5 md:col-span-1">
+        <div className="rounded-(--radius) border border-border bg-surface p-5 md:col-span-1">
           <p className="label-industrial mb-3">{d.customers.contact}</p>
           <div className="space-y-2 text-sm">
             {customer.phone && <p className="flex items-center gap-2"><Phone size={15} className="text-muted" />{customer.phone}</p>}
@@ -68,11 +68,11 @@ export default async function CustomerDetailPage({
             </Link>
           </div>
           {!jobs?.length ? (
-            <div className="rounded-[--radius] border border-dashed border-border p-8 text-center text-sm text-muted">
+            <div className="rounded-(--radius) border border-dashed border-border p-8 text-center text-sm text-muted">
               {d.customers.noJobsForCustomer}
             </div>
           ) : (
-            <div className="divide-y divide-border overflow-hidden rounded-[--radius] border border-border bg-surface">
+            <div className="divide-y divide-border overflow-hidden rounded-(--radius) border border-border bg-surface">
               {jobs.map((j) => (
                 <Link key={j.id} href={`/jobs/${j.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-bg">
                   <div>

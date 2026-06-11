@@ -86,7 +86,7 @@ export function SignaturePad({
 
   return (
     <div>
-      <div className="relative rounded-[--radius] border border-border bg-surface">
+      <div className="relative rounded-(--radius) border border-border bg-surface">
         <canvas
           ref={canvasRef}
           style={{ height, touchAction: "none", width: "100%", display: "block" }}

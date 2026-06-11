@@ -89,12 +89,12 @@ export function FilesSection({
   }
 
   return (
-    <div className="rounded-[--radius] border border-border bg-surface p-5">
+    <div className="rounded-(--radius) border border-border bg-surface p-5">
       <div className="mb-3 flex items-center justify-between">
         <p className="label-industrial">{d.files.files}</p>
         <label>
           <input type="file" className="hidden" onChange={onUpload} disabled={busy} />
-          <span className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-[--radius] bg-charcoal px-3 text-xs font-semibold text-charcoal-fg hover:bg-steel">
+          <span className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-(--radius) bg-chrome px-3 text-xs font-semibold text-charcoal-fg hover:bg-steel">
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
             {d.files.upload}
           </span>

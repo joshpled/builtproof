@@ -13,7 +13,7 @@ export default async function NewCustomerPage() {
         <ArrowLeft size={16} /> {d.customers.title}
       </Link>
       <PageHeader title={d.customers.newCustomer} />
-      <div className="rounded-[--radius] border border-border bg-surface p-6">
+      <div className="rounded-(--radius) border border-border bg-surface p-6">
         <CustomerForm action={createCustomer} />
       </div>
     </div>
