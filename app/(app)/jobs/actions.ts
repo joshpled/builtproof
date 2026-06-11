@@ -16,14 +16,30 @@ function fields(formData: FormData) {
   };
 }
 
+// RLS hides other orgs' customers, so a visible row proves org ownership. Without
+// this, a forged customer_id only surfaces via the SECURITY DEFINER signing RPC.
+async function assertCustomerInOrg(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  customerId: string
+) {
+  const { data } = await supabase
+    .from("customers")
+    .select("id")
+    .eq("id", customerId)
+    .maybeSingle();
+  if (!data) throw new Error("Invalid customer");
+}
+
 export async function createJob(formData: FormData) {
   const profile = await getProfile();
   if (!profile) redirect("/login");
   const supabase = await createClient();
+  const job = fields(formData);
+  await assertCustomerInOrg(supabase, job.customer_id);
 
   const { data, error } = await supabase
     .from("jobs")
-    .insert({ org_id: profile.org_id, ...fields(formData) })
+    .insert({ org_id: profile.org_id, ...job })
     .select("id")
     .single();
   if (error) throw new Error(error.message);
@@ -33,8 +49,17 @@ export async function createJob(formData: FormData) {
 }
 
 export async function updateJob(id: string, formData: FormData) {
+  const profile = await getProfile();
+  if (!profile) redirect("/login");
   const supabase = await createClient();
-  const { error } = await supabase.from("jobs").update(fields(formData)).eq("id", id);
+  const job = fields(formData);
+  await assertCustomerInOrg(supabase, job.customer_id);
+  // Scope the write to the caller's org as defense-in-depth alongside RLS.
+  const { error } = await supabase
+    .from("jobs")
+    .update(job)
+    .eq("id", id)
+    .eq("org_id", profile.org_id);
   if (error) throw new Error(error.message);
 
   revalidatePath(`/jobs/${id}`);

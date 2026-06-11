@@ -2,13 +2,14 @@ import { type NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { setUnlockCookie, setFullAuthCookie } from "@/lib/pin-lock";
 import { syncLocaleFromProfile } from "@/lib/i18n/sync";
+import { safeNextPath } from "@/lib/site-url";
 
 // Supabase (PKCE flow via @supabase/ssr) sends the confirmation email link
 // through its verify endpoint, which redirects here with a `code` to exchange.
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/dashboard";
+  const next = safeNextPath(searchParams.get("next"));
 
   if (code) {
     const supabase = await createClient();
