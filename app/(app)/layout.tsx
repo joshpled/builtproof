@@ -11,6 +11,8 @@ import { LanguageToggle } from "@/components/language-toggle";
 import { UnlockKeepalive } from "@/components/unlock-keepalive";
 import { isDemoSession } from "@/lib/demo";
 import { getDict } from "@/lib/i18n/server";
+import { getTheme } from "@/lib/theme-server";
+import { cn } from "@/lib/utils";
 
 export default async function AppLayout({
   children,
@@ -21,6 +23,7 @@ export default async function AppLayout({
   if (!profile) redirect("/login");
   const d = await getDict();
   const demo = await isDemoSession();
+  const theme = await getTheme(profile.preferred_theme);
 
   // 7-day full-relogin backstop (Supabase session time-box is Pro-only, so enforce here).
   if (!(await isFullAuthValid(profile.id))) redirect("/auth/reauth");
@@ -38,11 +41,14 @@ export default async function AppLayout({
   return (
     // h-svh (stable small-viewport height) so the mobile browser toolbar
     // showing/hiding doesn't resize the shell and make the bars jump.
-    <div className="flex h-svh overflow-hidden">
+    // bg-bg/text-ink live here (not on body) so the user's theme scope paints
+    // the whole shell; marketing and /sign keep their own fixed themes.
+    <div className={cn("flex h-svh overflow-hidden bg-bg text-ink", theme === "dark" && "theme-dark")}>
       {/* Keeps the 15-min unlock window alive while the user is active. */}
       {hasPin && <UnlockKeepalive />}
       {/* Sidebar (desktop) — stays put while content scrolls */}
-      <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto bg-chrome p-4 md:flex">
+      {/* border-r keeps the chrome sidebar legible against the near-black dark bg */}
+      <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-white/10 bg-chrome p-4 md:flex">
         <div className="mb-6 px-2">
           <Logo
             chipClassName="bg-white/10"

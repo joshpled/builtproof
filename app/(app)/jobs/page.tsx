@@ -51,14 +51,14 @@ export default async function JobsPage() {
           {d.jobs.emptyList}
         </div>
       ) : (
-        <div className="divide-y divide-border overflow-hidden rounded-(--radius) border border-border bg-surface">
+        <div className="flex flex-col gap-2">
           {jobs.map((j, i) => {
             const customer = j.customers as unknown as { name: string } | null;
             return (
               <Link
                 key={j.id}
                 href={`/jobs/${j.id}`}
-                className="animate-fade-in-up flex items-center justify-between gap-3 p-4 transition-colors hover:bg-bg"
+                className="animate-fade-in-up flex items-center justify-between gap-3 rounded-(--radius) border border-border bg-surface p-4 transition-colors hover:border-accent"
                 style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}
               >
                 <div className="min-w-0">

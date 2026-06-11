@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { setUnlockCookie, setFullAuthCookie } from "@/lib/pin-lock";
-import { syncLocaleFromProfile } from "@/lib/i18n/sync";
+import { syncPrefsFromProfile } from "@/lib/prefs";
 import { safeNextPath } from "@/lib/site-url";
 
 // Supabase (PKCE flow via @supabase/ssr) sends the confirmation email link
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
       if (data.user) {
         await setUnlockCookie(data.user.id);
         await setFullAuthCookie(data.user.id);
-        await syncLocaleFromProfile(data.user.id);
+        await syncPrefsFromProfile(data.user.id);
       }
       return NextResponse.redirect(`${origin}${next}`);
     }

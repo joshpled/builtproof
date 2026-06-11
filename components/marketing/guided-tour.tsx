@@ -102,7 +102,8 @@ export function GuidedTour() {
                 <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
                 <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
               </div>
-              <div className="relative h-[360px] overflow-hidden bg-zinc-100">
+              {/* zinc-950 ≈ the app's dark bg; light screens (SignScreen) paint their own. */}
+              <div className="relative h-[360px] overflow-hidden bg-zinc-950">
                 <AnimatePresence mode="wait" custom={dir}>
                   <m.div
                     key={index}
