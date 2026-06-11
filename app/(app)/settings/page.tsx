@@ -1,8 +1,11 @@
 import { redirect } from "next/navigation";
-import { CreditCard, ShieldCheck, Lock } from "lucide-react";
+import { CreditCard, ShieldCheck, Lock, Moon, Sun, SunMoon } from "lucide-react";
 import { getProfile } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { updateOrg } from "./actions";
+import { getTheme } from "@/lib/theme-server";
+import { type Theme } from "@/lib/theme";
+import { cn } from "@/lib/utils";
+import { updateOrg, setTheme } from "./actions";
 import { PageHeader } from "@/components/page-header";
 import { MfaSettings } from "@/components/mfa-settings";
 import { PinSettings } from "@/components/pin-settings";
@@ -19,6 +22,13 @@ export default async function SettingsPage() {
 
   const supabase = await createClient();
   const { data: hasPin } = await supabase.rpc("has_user_pin");
+  const theme = await getTheme(profile.preferred_theme);
+
+  // Keyed by value (not tuple position) so reordering `themes` can't swap labels.
+  const themeOptions: { value: Theme; label: string; icon: typeof Moon }[] = [
+    { value: "dark", label: d.settings.themeDark, icon: Moon },
+    { value: "light", label: d.settings.themeLight, icon: Sun },
+  ];
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -66,6 +76,35 @@ export default async function SettingsPage() {
           </div>
 
           <Button type="submit">{d.settings.saveChanges}</Button>
+        </form>
+      </div>
+
+      {/* Appearance */}
+      <div className="mt-6 rounded-(--radius) border border-border bg-surface p-6">
+        <p className="label-industrial mb-1 flex items-center gap-1">
+          <SunMoon size={14} /> {d.settings.appearance}
+        </p>
+        <p className="mb-3 text-xs text-muted">{d.settings.appearanceNote}</p>
+        <form
+          action={setTheme}
+          className="flex w-fit overflow-hidden rounded-(--radius) border border-border"
+        >
+          {themeOptions.map(({ value, label, icon: Icon }) => (
+            <button
+              key={value}
+              name="theme"
+              value={value}
+              aria-pressed={theme === value}
+              className={cn(
+                "flex items-center gap-2 px-4 py-2 text-base font-semibold transition-colors",
+                theme === value
+                  ? "bg-accent text-accent-fg"
+                  : "bg-surface text-muted hover:text-ink"
+              )}
+            >
+              <Icon size={16} /> {label}
+            </button>
+          ))}
         </form>
       </div>
 

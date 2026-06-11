@@ -23,8 +23,10 @@ import {
   demoTotalCents,
 } from "@/lib/marketing/demo-fixtures";
 
-/* The screens inside the phone depict the real (light) app, so they use fixed
-   light colors on purpose — they must NOT flip with the surrounding dark theme. */
+/* The screens inside the phone depict the real app in its default dark theme,
+   so they use fixed dark colors on purpose — illustrations don't follow the
+   page theme. Exception: SignScene shows the customer-facing /sign page, which
+   is light in the real product (it mirrors the printed document). */
 
 function Row({ label, cents, show }: { label: string; cents: number; show: boolean }) {
   const locale = useLocale();
@@ -34,10 +36,10 @@ function Row({ label, cents, show }: { label: string; cents: number; show: boole
         <m.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-between rounded-lg border border-zinc-200 bg-white px-3 py-2"
+          className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2"
         >
-          <span className="truncate pr-2 text-[11px] font-medium text-zinc-800">{label}</span>
-          <span className="text-[11px] font-semibold tabular-nums text-zinc-900">
+          <span className="truncate pr-2 text-[11px] font-medium text-zinc-200">{label}</span>
+          <span className="text-[11px] font-semibold tabular-nums text-zinc-100">
             {formatCurrency(cents, locale)}
           </span>
         </m.div>
@@ -54,10 +56,10 @@ function ProposalScene({ phase }: { phase: number }) {
     <div className="flex h-full flex-col gap-2 p-3">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[12px] font-bold text-zinc-900">
+          <p className="text-[12px] font-bold text-zinc-100">
             {mk.proposal} #{demoDocNumber}
           </p>
-          <p className="text-[10px] text-zinc-500">
+          <p className="text-[10px] text-zinc-400">
             {demoCustomer} · {mk.job}
           </p>
         </div>
@@ -67,7 +69,7 @@ function ProposalScene({ phase }: { phase: number }) {
               key="sent"
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700"
+              className="rounded-full bg-blue-400/10 px-2 py-0.5 text-[10px] font-semibold text-blue-300"
             >
               {mk.statusSent}
             </m.span>
@@ -79,16 +81,16 @@ function ProposalScene({ phase }: { phase: number }) {
           <Row key={line.key} label={mk[line.key]} cents={line.cents} show={phase >= i + 1} />
         ))}
       </div>
-      <div className="mt-auto flex flex-col gap-1 border-t border-zinc-200 pt-2">
-        <div className="flex justify-between text-[10px] text-zinc-500">
+      <div className="mt-auto flex flex-col gap-1 border-t border-zinc-800 pt-2">
+        <div className="flex justify-between text-[10px] text-zinc-400">
           <span>{mk.subtotal}</span>
           <span className="tabular-nums">{phase >= 3 ? formatCurrency(demoSubtotalCents, locale) : "—"}</span>
         </div>
-        <div className="flex justify-between text-[10px] text-zinc-500">
+        <div className="flex justify-between text-[10px] text-zinc-400">
           <span>{mk.tax}</span>
           <span className="tabular-nums">{phase >= 3 ? formatCurrency(demoTaxCents, locale) : "—"}</span>
         </div>
-        <div className="flex justify-between text-[12px] font-bold text-zinc-900">
+        <div className="flex justify-between text-[12px] font-bold text-zinc-100">
           <span>{mk.total}</span>
           <span className="tabular-nums">{phase >= 3 ? formatCurrency(demoTotalCents, locale) : "—"}</span>
         </div>
@@ -108,7 +110,7 @@ function SignScene({ phase }: { phase: number }) {
   const locale = useLocale();
   const mk = d.marketing.mockup;
   return (
-    <div className="flex h-full flex-col gap-2 p-3">
+    <div className="flex h-full flex-col gap-2 bg-zinc-100 p-3">
       <p className="text-[12px] font-bold text-zinc-900">{mk.signToApprove}</p>
       <div className="rounded-lg border border-zinc-200 bg-white px-3 py-2">
         <p className="text-[11px] font-semibold text-zinc-800">
@@ -160,25 +162,25 @@ function PaidScene({ phase }: { phase: number }) {
     <div className="flex h-full flex-col gap-2 p-3">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[12px] font-bold text-zinc-900">
+          <p className="text-[12px] font-bold text-zinc-100">
             {mk.invoice} #{demoDocNumber}
           </p>
-          <p className="text-[10px] text-zinc-500">{demoCustomer}</p>
+          <p className="text-[10px] text-zinc-400">{demoCustomer}</p>
         </div>
         <AnimatePresence>
           {phase >= 1 ? (
             <m.span
               initial={{ scale: 1.6, opacity: 0, rotate: 8 }}
               animate={{ scale: 1, opacity: 1, rotate: 3 }}
-              className="rounded border-2 border-emerald-600 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700"
+              className="rounded border-2 border-emerald-500 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-400"
             >
               {mk.paidBadge}
             </m.span>
           ) : null}
         </AnimatePresence>
       </div>
-      <div className="rounded-lg border border-zinc-200 bg-white px-3 py-2">
-        <div className="flex justify-between text-[12px] font-bold text-zinc-900">
+      <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2">
+        <div className="flex justify-between text-[12px] font-bold text-zinc-100">
           <span>{mk.total}</span>
           <span className="tabular-nums">{formatCurrency(demoTotalCents, locale)}</span>
         </div>
@@ -188,15 +190,15 @@ function PaidScene({ phase }: { phase: number }) {
           <m.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2"
+            className="flex items-center justify-between rounded-lg border border-emerald-400/25 bg-emerald-400/10 px-3 py-2"
           >
-            <span className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-800">
+            <span className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-300">
               <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-white">
                 <Check size={10} strokeWidth={3.5} />
               </span>
               {mk.paymentReceived}
             </span>
-            <span className="text-[11px] font-semibold tabular-nums text-emerald-800">
+            <span className="text-[11px] font-semibold tabular-nums text-emerald-300">
               {formatCurrency(demoTotalCents, locale)}
             </span>
           </m.div>
@@ -249,7 +251,8 @@ export function HeroMockup() {
         className="absolute -inset-10 -z-10 rounded-full bg-accent/20 blur-3xl"
       />
       <div className="w-[270px] rounded-[2.2rem] border border-border bg-chrome p-2.5 shadow-2xl shadow-black/60">
-        <div className="flex h-[460px] flex-col overflow-hidden rounded-[1.7rem] bg-zinc-100">
+        {/* zinc-950 ≈ the app's dark bg; the light SignScene paints its own. */}
+        <div className="flex h-[460px] flex-col overflow-hidden rounded-[1.7rem] bg-zinc-950">
           <div className="flex items-center gap-1.5 bg-chrome px-3 py-2">
             <span className="flex h-5 w-5 items-center justify-center rounded bg-zinc-800 text-accent">
               <BrandMark className="h-3 w-3" />

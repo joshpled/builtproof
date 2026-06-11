@@ -76,10 +76,16 @@
   }
 }
 
-/* Dark scope for marketing + auth. Tailwind v4 utilities resolve var() at the
-   use site (same trick as the mobile type remap below), so everything inside a
-   .theme-dark wrapper flips automatically — components must use semantic
-   tokens (bg/surface/ink/muted/border), never bg-white/bg-charcoal literals. */
+/* Lets utilities target the dark scope directly (e.g. the status-badge tones
+   in components/ui/badge.tsx, which can't be expressed as semantic tokens). */
+@custom-variant dark (&:where(.theme-dark, .theme-dark *));
+
+/* Dark scope for marketing + auth, and for the signed-in app when the user's
+   theme preference is dark (the default — see lib/theme.ts). Tailwind v4
+   utilities resolve var() at the use site (same trick as the mobile type remap
+   below), so everything inside a .theme-dark wrapper flips automatically —
+   components must use semantic tokens (bg/surface/ink/muted/border), never
+   bg-white/bg-charcoal literals. */
 .theme-dark {
   color-scheme: dark;
   --color-bg: #0a0a0b;

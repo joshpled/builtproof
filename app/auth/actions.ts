@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { siteOrigin } from "@/lib/site-url";
-import { syncLocaleFromProfile } from "@/lib/i18n/sync";
+import { syncPrefsFromProfile } from "@/lib/prefs";
 import {
   setUnlockCookie,
   clearUnlockCookie,
@@ -26,7 +26,7 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   if (data.user) {
     await setUnlockCookie(data.user.id);
     await setFullAuthCookie(data.user.id);
-    await syncLocaleFromProfile(data.user.id);
+    await syncPrefsFromProfile(data.user.id);
   }
   revalidatePath("/", "layout");
   redirect("/dashboard");

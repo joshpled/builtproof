@@ -20,6 +20,7 @@ export type Profile = {
   full_name: string | null;
   role: "owner" | "member";
   preferred_language: string;
+  preferred_theme: string | null;
   orgs: Org;
 };
 
@@ -37,7 +38,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
 
   const { data } = await supabase
     .from("profiles")
-    .select("id, org_id, full_name, role, preferred_language, orgs(*)")
+    .select("id, org_id, full_name, role, preferred_language, preferred_theme, orgs(*)")
     .eq("id", user.id)
     .single();
 

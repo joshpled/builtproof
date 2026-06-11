@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { MfaChallenge } from "@/components/mfa-challenge";
+import { getTheme } from "@/lib/theme-server";
+import { cn } from "@/lib/utils";
 
 export default async function MfaPage() {
   const supabase = await createClient();
@@ -15,5 +17,11 @@ export default async function MfaPage() {
     redirect("/dashboard");
   }
 
-  return <MfaChallenge />;
+  // Outside the (app) group, so apply the user's theme scope here too.
+  const theme = await getTheme();
+  return (
+    <div className={cn("min-h-svh bg-bg text-ink", theme === "dark" && "theme-dark")}>
+      <MfaChallenge />
+    </div>
+  );
 }

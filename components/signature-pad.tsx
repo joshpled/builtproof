@@ -86,7 +86,9 @@ export function SignaturePad({
 
   return (
     <div>
-      <div className="relative rounded-(--radius) border border-border bg-surface">
+      {/* Fixed light "paper": the captured strokes are dark ink (#1c1917) and get
+          embedded in the light PDF, so the pad can't follow the dark theme. */}
+      <div className="relative rounded-(--radius) border border-border bg-white">
         <canvas
           ref={canvasRef}
           style={{ height, touchAction: "none", width: "100%", display: "block" }}
@@ -96,7 +98,7 @@ export function SignaturePad({
           onPointerLeave={end}
         />
         {empty && (
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted">
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-zinc-500">
             {d.sign.signHere}
           </span>
         )}
