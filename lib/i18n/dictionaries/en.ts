@@ -170,6 +170,14 @@ export const en = {
       "Connect Stripe to let customers pay invoices by card, deposited straight to your bank. Coming soon.",
     connectStripe: "Connect Stripe",
   },
+  nextStep: {
+    title: "Next step",
+    buildProposal: "Build proposal",
+    addLineItems: "Add line items",
+    getItSigned: "Get it signed",
+    markJobPaid: "Mark job paid",
+    allDone: "All paid up — job complete",
+  },
   pin: {
     choosePin:
       "Choose a 4–8 digit PIN. You'll use it to jump straight back in instead of signing in again.",

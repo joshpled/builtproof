@@ -7,13 +7,14 @@ import { recordPayment, deleteDocument } from "../actions";
 import { createMaterialListForDocument } from "@/app/(app)/materials/actions";
 import { DocumentEditor } from "@/components/document-editor";
 import { SignControls } from "@/components/sign-controls";
+import { Stamp } from "@/components/stamp";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, staggerDelay } from "@/lib/utils";
 import type { DocStatus, DocType } from "@/lib/constants";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict, getLocale } from "@/lib/i18n/server";
@@ -96,7 +97,9 @@ export default async function DocumentDetailPage({
           date: formatDate(doc.issued_date, locale),
         })}
         action={
-          <Badge tone={doc.status as DocStatus}>
+          // key={status} remounts the pill so it pops when the status flips
+          // (send → Sent, sign → Accepted, payment → Paid) — the demo moment.
+          <Badge key={doc.status} tone={doc.status as DocStatus} className="animate-scale-in">
             {d.statuses.doc[doc.status as DocStatus] ?? doc.status}
           </Badge>
         }
@@ -110,6 +113,7 @@ export default async function DocumentDetailPage({
           signerMethod={signature?.method ?? null}
           docLang={isLocale(doc.lang) ? doc.lang : "en"}
           isEmpty={allItems.length === 0}
+          balanceCents={balance}
         />
       </div>
 
@@ -218,22 +222,33 @@ export default async function DocumentDetailPage({
         )
       )}
 
-      {/* Payments — only meaningful for invoices/receipts, but allowed for all */}
-      <div className="mt-6 rounded-(--radius) border border-border bg-surface p-5">
-        <div className="flex items-center justify-between">
+      {/* Payments — only meaningful for invoices/receipts, but allowed for all.
+          scroll-mt keeps the #payments anchor target clear of the viewport edge. */}
+      <div id="payments" className="mt-6 scroll-mt-6 rounded-(--radius) border border-border bg-surface p-5">
+        <div className="flex items-center justify-between gap-3">
           <p className="label-industrial">{d.documents.payments}</p>
-          <div className="text-right text-sm">
-            <span className="text-muted">{d.documents.balance} </span>
-            <span className={balance <= 0 ? "font-bold text-success" : "font-bold"}>
-              {formatCurrency(Math.max(balance, 0))}
-            </span>
+          <div className="flex items-center gap-3">
+            {/* Status gate keeps the stamp off voided docs that still have payment rows. */}
+            {doc.status === "paid" && balance <= 0 && Boolean(payments?.length) && (
+              <Stamp tilt="right">{d.statuses.doc.paid}</Stamp>
+            )}
+            <div className="text-right text-sm">
+              <span className="text-muted">{d.documents.balance} </span>
+              <span className={balance <= 0 ? "font-bold text-success" : "font-bold"}>
+                {formatCurrency(Math.max(balance, 0))}
+              </span>
+            </div>
           </div>
         </div>
 
         {payments?.length ? (
           <div className="mt-3 divide-y divide-border">
-            {payments.map((p) => (
-              <div key={p.id} className="flex items-center justify-between py-2 text-sm">
+            {payments.map((p, i) => (
+              <div
+                key={p.id}
+                className="animate-fade-in-up flex items-center justify-between py-2 text-sm"
+                style={staggerDelay(i)}
+              >
                 <span className="flex items-center gap-2">
                   <Badge tone={p.method === "cash" ? "completed" : "sent"}>
                     {p.method === "cash" ? d.documents.cash : d.documents.card}

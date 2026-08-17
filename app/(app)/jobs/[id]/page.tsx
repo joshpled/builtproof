@@ -7,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/page-header";
 import { StatusSelect } from "@/components/status-select";
+import { NextStepCard } from "@/components/next-step-card";
 import { FilesSection } from "@/components/files-section";
+import { createDocument } from "@/app/(app)/documents/actions";
+import type { FlowDoc } from "@/lib/next-step";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { isDemoSession } from "@/lib/demo";
 import type { DocStatus, DocType, JobStatus } from "@/lib/constants";
@@ -34,7 +37,7 @@ export default async function JobDetailPage({
 
   const { data: documents } = await supabase
     .from("documents")
-    .select("id, type, number, status, total, created_at, signed_at")
+    .select("id, type, number, status, total, created_at, signed_at, sign_token")
     .eq("job_id", id)
     .order("created_at", { ascending: false });
 
@@ -98,13 +101,20 @@ export default async function JobDetailPage({
 
         {/* Documents */}
         <div className="md:col-span-2">
+          <NextStepCard
+            jobId={id}
+            jobStatus={job.status}
+            docs={(documents ?? []) as FlowDoc[]}
+          />
           <div className="mb-3 flex items-center justify-between">
             <p className="label-industrial">{d.jobs.documents}</p>
+            {/* Forms, not links: document creation is a mutation and must never
+                run on a GET (link prefetch would mint phantom drafts). */}
             <div className="flex gap-2">
               {(["proposal", "invoice", "receipt"] as const).map((t) => (
-                <Link key={t} href={`/documents/new?job=${id}&type=${t}`}>
+                <form key={t} action={createDocument.bind(null, id, t)}>
                   <Button size="sm" variant="outline"><Plus size={14} /> {d.pdf[t]}</Button>
-                </Link>
+                </form>
               ))}
             </div>
           </div>
